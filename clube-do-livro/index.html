@@ -169,9 +169,12 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .sum{white-space:pre-wrap;margin:16px 0 0}
 .slot{display:flex;flex-direction:column;align-items:center;gap:4px}
 .done{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#2f6b3a;background:#e3efe0;border-radius:999px;padding:2px 8px 2px 6px;margin-bottom:-2px;position:relative;z-index:1;white-space:nowrap}
-.done.big{font-size:14px;padding:4px 12px 4px 9px;margin:0 0 10px}
+.done.big{font-size:14px;padding:4px 12px 4px 9px;margin:0 0 10px;width:fit-content}
+.done svg{flex:none;display:inline-block}
+.done.ph{visibility:hidden;min-height:20px;padding:0}
+.row{align-items:flex-start!important}
+.quick .done.big{display:inline-flex;flex-direction:row;justify-self:start}
 .faces{display:flex;align-items:center;min-height:26px;margin-top:4px}
-.faces.empty{min-height:26px}
 .fc{width:26px;height:26px;border-radius:50%;overflow:hidden;border:2px solid var(--room);background:var(--pill);display:flex;align-items:center;justify-content:center;margin-left:-7px;flex:none;font-size:11px;font-weight:700;color:var(--acc)}
 .fc:first-child{margin-left:0}
 .fc img{width:100%;height:100%;object-fit:cover}
@@ -396,8 +399,8 @@ const leitorasDe=id=>leituras.filter(r=>r.livro===id).map(r=>({...r,l:leitoras.f
 const minhaLeitura=id=>eu?leituras.find(r=>r.livro===id&&r.leitora===eu):null;
 
 const cover=(b,tag='div',attrs='')=>`<${tag} class="bk" ${attrs}>${okImg(b.capa)?`<img src="${esc(b.capa)}" alt="Capa de ${esc(b.titulo)}" loading="lazy">`:`<div class="gen" style="background:${pal[hash(b.titulo||'')%pal.length]}"><b>${esc(b.titulo)}</b><span>${esc(b.autor)}</span></div>`}</${tag}>`;
-const facesRow=b=>{const rs=leitorasDe(b.id);if(!rs.length)return'<span class="faces empty"></span>';const show=rs.slice(0,4);return`<span class="faces" aria-label="Lido por ${rs.length}">${show.map(r=>face(r.l,'fc')).join('')}${rs.length>4?`<span class="fc more">+${rs.length-4}</span>`:''}</span>`};
-const doneTag=b=>{const r=minhaLeitura(b.id);if(!r)return'';const[y,m]=r.mes.split('-');return`<span class="done">${CHECK} ${MES3[+m-1]}/${y.slice(2)}</span>`};
+const facesRow=b=>{const rs=leitorasDe(b.id);if(!rs.length)return'<span class="faces"></span>';const show=rs.slice(0,4);return`<span class="faces" aria-label="Lido por ${rs.length}">${show.map(r=>face(r.l,'fc')).join('')}${rs.length>4?`<span class="fc more">+${rs.length-4}</span>`:''}</span>`};
+const doneTag=b=>{const r=minhaLeitura(b.id);if(!r)return'<span class="done ph" aria-hidden="true"></span>';const[y,m]=r.mes.split('-');return`<span class="done">${CHECK} ${MES3[+m-1]}/${y.slice(2)}</span>`};
 const slot=b=>`<div class="slot">${cover(b,'button',`type="button" data-open="${esc(b.id)}" aria-label="${esc(b.titulo)}"`)}${doneTag(b)}${facesRow(b)}</div>`;
 const shelf=(title,sub,list,extra='')=>`<section class="shelfSec"><div class="shelfHd"><h2>${esc(title)}</h2><span>${esc(sub)}</span></div>${extra}
   <div class="shelf"><div class="row">${list.map(slot).join('')}</div><div class="ledge"></div></div></section>`;
@@ -522,12 +525,12 @@ $('dQuem').addEventListener('click',async e=>{
   if(e.target.closest('#qEntrar')){
     const nome=$('qNovo').value.trim();if(!nome){$('qMsg2').textContent='Escreva o seu nome primeiro.';$('qNovo').focus();return}
     const id=uidGen('l');
-    try{await setDoc(doc(db,'leitoras',id),{nome,foto:null,criado:Date.now()});setEu(id);openQuem();$('qMsg2').textContent='Pronto! Agora, se quiser, ponha sua foto.'}
+    try{await setDoc(doc(db,'leitoras',id),{nome,foto:null,criado:Date.now()});setEu(id);render();openQuem();$('qMsg2').textContent='Pronto! Agora, se quiser, ponha sua foto.'}
     catch{$('qMsg2').textContent='Não consegui entrar. Confira a internet e tente de novo.'}
     return;
   }
   if(e.target.closest('#qFoto')){$('meFile').click();return}
-  if(e.target.closest('#qSair')){setEu(null);openQuem();render()}
+  if(e.target.closest('#qSair')){setEu(null);render();openQuem()}
 });
 let nomeT=null;
 $('dQuem').addEventListener('input',e=>{
@@ -553,18 +556,20 @@ function openForm(b){
   $('dForm').showModal();
 }
 $('fLido').addEventListener('change',()=>{$('fMes').disabled=!$('fLido').checked;if($('fLido').checked&&!$('fMes').value)$('fMes').value=thisMonth()});
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const autores=a=>{const seen=new Set();return(a||[]).filter(x=>{const k=norm(x);if(seen.has(k))return false;seen.add(k);return true}).slice(0,2).join(', ')};
 const strip=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 const curto=s=>{s=strip(s);if(s.length<=700)return s;const cut=s.slice(0,700);return cut.slice(0,Math.max(cut.lastIndexOf('. ')+1,400))+(cut.lastIndexOf('. ')>0?'':'…')};
 async function buscaGoogle(t){
   const r=await fetch('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:t,langRestrict:'pt',maxResults:'8',printType:'books',key:firebaseConfig.apiKey}));
   if(!r.ok)throw 0;const j=await r.json();
   return(j.items||[]).map(it=>{const v=it.volumeInfo||{},img=(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','');
-    return{titulo:v.title+(v.subtitle&&v.title.length<40?'':''),autor:(v.authors||[]).slice(0,2).join(', '),ano:(v.publishedDate||'').slice(0,4),capa:img?img.replace('zoom=1','zoom=2'):'',thumb:img,resumo:curto(v.description)}}).filter(x=>x.titulo);
+    return{titulo:v.title+(v.subtitle&&v.title.length<40?'':''),autor:autores(v.authors),ano:(v.publishedDate||'').slice(0,4),capa:img?img.replace('zoom=1','zoom=2'):'',thumb:img,resumo:curto(v.description)}}).filter(x=>x.titulo);
 }
 async function buscaOL(t){
   const r=await fetch('https://openlibrary.org/search.json?'+new URLSearchParams({q:t,fields:'key,title,author_name,cover_i,first_publish_year',limit:'8'}));
   const j=await r.json();
-  return(j.docs||[]).filter(d=>d.title).map(d=>({titulo:d.title,autor:(d.author_name||[]).slice(0,2).join(', '),ano:d.first_publish_year||'',capa:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:'',thumb:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg`:'',resumo:'',olKey:d.key}));
+  return(j.docs||[]).filter(d=>d.title).map(d=>({titulo:d.title,autor:autores(d.author_name),ano:d.first_publish_year||'',capa:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:'',thumb:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg`:'',resumo:'',olKey:d.key}));
 }
 async function resumoWiki(titulo){
   try{const r=await fetch('https://pt.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titulo.replace(/ /g,'_')));if(!r.ok)return'';const j=await r.json();
