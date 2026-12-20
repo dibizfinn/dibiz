@@ -83,7 +83,7 @@ nav button[aria-current=true]{background:var(--pill);color:var(--ink);box-shadow
     <button id="nRank" aria-current="false">Ranking</button>
     <button id="nHelp" aria-current="false">Como usar</button>
   </nav>
-  <button class="addBtn" id="btnAdd">+ Sugerir livro</button>
+  <button class="addBtn" id="btnAdd">+ Adicionar livro</button>
   <button class="instBtn" id="btnInst" hidden>Instalar como app</button>
   <div class="stats"><div><b id="sTotal">0</b>você já leu</div><div><b id="sAno">0</b><span id="sAnoLbl">neste ano</span></div></div>
   <div class="bottom">
@@ -139,7 +139,7 @@ button.bk:hover{transform:translateY(-6px)}
   <div class="top">
     <label><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <input id="q" type="search" placeholder="Procurar na estante" aria-label="Procurar livro ou autor"></label>
-    <button class="addBtn mobAdd" id="btnAdd2">+ Sugerir</button>
+    <button class="addBtn mobAdd" id="btnAdd2">+ Livro</button>
   </div>
   <p class="status" id="status">Abrindo o clube…</p>
   <div id="view"></div>
@@ -310,6 +310,13 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .sugLink b{color:var(--acc)}
 @media(max-width:520px){.vc{grid-template-columns:60px minmax(0,1fr);gap:12px;padding:12px}.vc .bk{width:60px;height:90px}}
 .aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#2f6b3a;color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;font-size:16px;max-width:min(92vw,520px);text-align:center;box-shadow:0 8px 24px rgb(0 0 0/.2)}
+.dest[hidden]{display:none}
+.dest{border:0;padding:0;margin:0;display:grid;gap:8px}
+.dest legend{font-weight:600;font-size:14px;margin-bottom:6px;color:var(--mut)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.opt:has(input:checked){box-shadow:inset 0 0 0 2px var(--acc);background:var(--pill)}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.opt b{display:block;font-size:16px}.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
 .bak{display:grid;gap:12px}
 .bak p{margin:0;color:var(--mut);font-size:15px}
 </style>
@@ -349,7 +356,7 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
       <li><span class="num">1</span><div><b>Escolha o seu nome</b><p>Na primeira vez, o app pergunta <em>Quem é você?</em>. Toque no seu nome, ou escreva o seu nome em <em>Sou nova no clube</em>. Depois, toque no bonequinho para pôr a sua foto.</p></div></li>
       <li><span class="num">2</span><div><b>Os livros do clube já estão lá</b><p>Embaixo de cada capa aparecem as fotinhas de quem já leu.</p></div></li>
       <li><span class="num">3</span><div><b>Já leu um livro?</b><p>Toque na capa e depois em <em>Já li este livro</em>. A sua fotinha aparece embaixo do livro para todas verem. Se leu em outro mês, é só trocar o mês.</p></div></li>
-      <li><span class="num">4</span><div><b>Sugira um livro</b><p>Toque em <em>+ Sugerir</em>, escreva o nome do livro e toque em <em>Buscar</em>. Escolha o livro na lista: a capa e o resumo vêm sozinhos. Toque em <em>Sugerir para votação</em>.</p></div></li>
+      <li><span class="num">4</span><div><b>Adicione um livro</b><p>Toque em <em>+ Livro</em>, escreva o nome do livro e toque em <em>Buscar</em>. Escolha o livro na lista: a capa e o resumo vêm sozinhos. Depois escolha: <em>Sugestão para votar</em>, ou <em>Direto na estante</em> se o clube já leu esse livro.</p></div></li>
       <li><span class="num">5</span><div><b>Vote no próximo livro</b><p>Em <em>Sugestões</em>, toque em <em>Votar</em> no livro que você quer ler. Cada uma tem 1 voto e pode trocar quando quiser.</p><p>O livro é <b>aprovado quando a maioria das leitoras vota nele</b>. <b>Se passar</b>, ele vai sozinho para a estante do clube. <b>Se não passar</b>, ele continua nas Sugestões.</p></div></li>
       <li><span class="num">6</span><div><b>Veja as amigas</b><p>Em <em>Leitoras</em>, toque numa amiga para ver o que ela já leu. Em <em>Ranking</em>, veja quem leu mais.</p></div></li>
     </ol>
@@ -377,6 +384,10 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
     <input type="file" id="file" accept="image/*" hidden>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="results" id="results"></div>
+    <fieldset class="dest" id="fDest"><legend>Onde colocar o livro?</legend>
+      <label class="opt"><input type="radio" name="dest" value="sug" checked><span><b>Sugestão para votar</b><small>As leitoras votam. Se a maioria votar, vai para a estante.</small></span></label>
+      <label class="opt"><input type="radio" name="dest" value="estante"><span><b>Direto na estante</b><small>Para um livro que o clube já leu.</small></span></label>
+    </fieldset>
     <div class="two">
       <div><label class="chk" for="fLido"><input type="checkbox" id="fLido"> Já li este livro</label></div>
       <div><label for="fMes">Mês em que leu</label><input type="month" id="fMes" disabled></div>
@@ -465,7 +476,7 @@ function render(){
   const pad=todosLivros().filter(b=>naEstante(b)&&f(b)).sort((a,b)=>(a.padrao?0:1)-(b.padrao?0:1)||(a.aprovado||0)-(b.aprovado||0));
   const sg=sugestoes();
   let html='';
-  if(pad.length)html+=shelf('Livros do clube',`${pad.length} livros`,pad);
+  if(pad.length)html+=shelf('Livros do clube',`${pad.length} livros`,pad).replace(/<\/div><div class="ledge">/,`<button class="emptySlot" data-add="estante">+ Pôr um livro que já lemos</button></div><div class="ledge">`);
   if(!q)html+=`<section class="shelfSec"><button class="sugLink" data-goto="sug"><span>${sg.length?`<b>${sg.length} ${sg.length===1?'livro sugerido':'livros sugeridos'}</b> esperando votos`:'Quer sugerir um livro para o clube?'}</span><b>Ver sugestões e votar ›</b></button></section>`;
   if(q&&!pad.length)html='<div class="empty">Nenhum livro com esse nome na estante. Veja em <b>Sugestões</b>.</div>';
   $('view').innerHTML=html;
@@ -475,6 +486,7 @@ function renderSug(){
   const mv=meuVoto(),max=sg.length?sg[0].vs.length:0,empate=sg.filter(x=>x.vs.length===max).length>1;
   $('view').innerHTML=`<section class="shelfSec"><div class="shelfHd"><h2>Sugestões e votação</h2><span>${sg.length} ${sg.length===1?'sugestão':'sugestões'}</span></div>
   <p class="shelfNote">Cada leitora tem <b>1 voto</b>. Toque em <b>Votar</b> no livro que você quer ler.</p>
+  <p style="margin:0 0 14px"><button class="btn" data-add="sug">+ Sugerir um livro</button></p>
   <p class="org">O livro é <b>aprovado quando a maioria vota nele</b>: hoje são <b>${precisa()} ${precisa()===1?'voto':'votos'}</b> (mais da metade das ${leitoras.length} leitoras). Aprovado, ele vai sozinho para a estante e a votação recomeça. Se não chegar lá, continua aqui nas sugestões.</p>
   ${sg.length?`<div class="vote">${sg.map((x,i)=>{const b=x.b,n=x.vs.length,ind=leitoras.find(l=>l.id===b.indicadoPor),on=mv?.livro===b.id,top=i===0&&n>0&&!empate;
     return`<div class="vc${top?' top':''}">${cover(b,'button',`type="button" data-open="${esc(b.id)}" aria-label="${esc(b.titulo)}"`)}<div>
@@ -486,7 +498,7 @@ function renderSug(){
         <span class="vfaces">${x.vs.slice(0,6).map(v=>face(leitoras.find(l=>l.id===v.leitora),'fc')).join('')}</span>
         <button class="vbtn${on?' on':''}" data-votar="${esc(b.id)}">${on?CHECK+' Seu voto':'Votar'}</button></div>
     </div></div>`}).join('')}</div>`
-  :`<div class="empty">Ainda não tem sugestão. Toque em <b>+ Sugerir livro</b> para sugerir o próximo livro do clube.</div>`}</section>`;
+  :`<div class="empty">Ainda não tem sugestão.<br><button class="btn pri bigBtn" data-add="sug" style="margin-top:12px">+ Sugerir um livro</button></div>`}</section>`;
 }
 async function votar(livro){
   if(!eu){openQuem();return}
@@ -559,7 +571,7 @@ function openDet(id){
   ${b.resumo?`<p class="sum">${esc(b.resumo)}</p>`:'<p class="sum" style="color:var(--mut)">Sem resumo.</p>'}
   <h3 class="mh">Quem já leu</h3>
   ${rs.length?`<div class="whoList">${rs.map(r=>`<button class="who" data-leitora="${esc(r.l.id)}">${face(r.l,'fc big')}<span><b>${esc(lName(r.l))}</b><small>${esc(mesLongo(r.mes))}</small></span></button>`).join('')}</div>`:'<p class="hint">Ninguém marcou ainda. Seja a primeira!</p>'}
-  ${!b.padrao&&b.indicadoPor===eu?`<div class="acts"><button class="btn" data-edit="${esc(b.id)}">Editar</button><button class="btn del" data-del="${esc(b.id)}">Remover sugestão</button></div>`:''}`;
+  ${!b.padrao&&b.indicadoPor===eu?`<div class="acts"><button class="btn" data-edit="${esc(b.id)}">Editar</button><button class="btn del" data-del="${esc(b.id)}">Remover livro</button></div>`:''}`;
   if(!$('dDet').open)$('dDet').showModal();
 }
 async function marcar(livro,mes){
@@ -633,13 +645,17 @@ $('meFile').addEventListener('change',async e=>{
 
 /* indicar livro */
 function setPick(src){if(src){$('pickImg').src=src;$('pickImg').hidden=false;$('pickTxt').hidden=true}else{$('pickImg').hidden=true;$('pickImg').removeAttribute('src');$('pickTxt').hidden=false}}
-function openForm(b){
+const destBtn=()=>$('btnSave').textContent=editing?'Salvar':(document.querySelector('[name=dest]:checked')?.value==='estante'?'Colocar na estante':'Sugerir para votação');
+document.querySelectorAll('[name=dest]').forEach(r=>r.addEventListener('change',()=>{destBtn();if(r.checked&&r.value==='estante'&&!$('fLido').checked){$('fLido').checked=true;$('fMes').disabled=false;if(!$('fMes').value)$('fMes').value=thisMonth()}}));
+function openForm(b,dest){
   if(!eu){openQuem();return}
   $('form').reset();editing=b?.id||null;pendingImg=b?.capa||null;$('hint').textContent='';$('results').innerHTML='';
-  $('fT').textContent=b?'Editar sugestão':'Sugerir livro';$('btnSave').textContent=b?'Salvar':'Sugerir para votação';
+  $('fT').textContent=b?'Editar livro':'Adicionar livro';$('fDest').hidden=!!b;
+  document.querySelector(`[name=dest][value=${dest==='estante'?'estante':'sug'}]`).checked=true;destBtn();
   if(b){$('fTitulo').value=b.titulo||'';$('fAutor').value=b.autor||'';$('fResumo').value=b.resumo||''}
   const mine=b?minhaLeitura(b.id):null;$('fLido').checked=!!mine;$('fMes').value=mine?mine.mes:'';$('fMes').disabled=!mine;
   setPick(okImg(pendingImg)?pendingImg:'');
+  if(!b&&dest==='estante'){$('fLido').checked=true;$('fMes').disabled=false;$('fMes').value=thisMonth()}
   $('dForm').showModal();
 }
 $('fLido').addEventListener('change',()=>{$('fMes').disabled=!$('fLido').checked;if($('fLido').checked&&!$('fMes').value)$('fMes').value=thisMonth()});
@@ -691,11 +707,11 @@ $('results').addEventListener('click',async e=>{
   $('fTitulo').value=d.titulo;$('fAutor').value=d.autor;
   if(okImg(d.capa)){pendingImg=d.capa;setPick(d.capa)}
   $('results').innerHTML='';
-  if(d.resumo){$('fResumo').value=d.resumo;$('hint').textContent='Pronto! O resumo já veio. Confira e toque em Sugerir.';return}
+  if(d.resumo){$('fResumo').value=d.resumo;$('hint').textContent='Pronto! O resumo já veio. Confira e toque no botão lá embaixo.';return}
   if(d.resumoOk){$('hint').textContent='Não achei o resumo deste livro. Se quiser, escreva umas linhas sobre ele.';return}
   $('hint').textContent='Buscando o resumo…';
   const r=(await resumoWiki(d.titulo))||(await resumoOL(d.olKey));
-  if(r){$('fResumo').value=r;$('hint').textContent='Pronto! Confira o resumo e toque em Sugerir.'}
+  if(r){$('fResumo').value=r;$('hint').textContent='Pronto! Confira o resumo e toque no botão lá embaixo.'}
   else $('hint').textContent='Não achei o resumo deste livro. Se quiser, escreva umas linhas sobre ele.';
 });
 $('pick').addEventListener('click',()=>$('file').click());
@@ -710,10 +726,11 @@ $('form').addEventListener('submit',async e=>{
   try{
     const prev=editing?livros.find(b=>b.id===editing):null;
     const id=editing||uidGen('b');
-    await setDoc(doc(db,'livros',id),{titulo:titulo.slice(0,200),autor:$('fAutor').value.trim().slice(0,200),resumo:$('fResumo').value.trim().slice(0,4000),capa:okImg(pendingImg)?pendingImg:null,indicadoPor:prev?.indicadoPor||eu,criado:prev?.criado||Date.now(),status:prev?.status||null,aprovado:prev?.aprovado||null});
+    const paraEstante=!editing&&document.querySelector('[name=dest]:checked')?.value==='estante';
+    await setDoc(doc(db,'livros',id),{titulo:titulo.slice(0,200),autor:$('fAutor').value.trim().slice(0,200),resumo:$('fResumo').value.trim().slice(0,4000),capa:okImg(pendingImg)?pendingImg:null,indicadoPor:prev?.indicadoPor||eu,criado:prev?.criado||Date.now(),status:prev?prev.status||null:(paraEstante?'estante':null),aprovado:prev?prev.aprovado||null:(paraEstante?Date.now():null)});
     if($('fLido').checked)await marcar(id,/^\d{4}-\d{2}$/.test($('fMes').value)?$('fMes').value:thisMonth());
     else if(minhaLeitura(id))await marcar(id,'');
-    $('form').reset();$('dForm').close();if(!editing)setView('sug');
+    $('form').reset();$('dForm').close();if(!editing)setView(paraEstante?'shelves':'sug');
   }catch{$('hint').textContent='Não consegui salvar. Confira a internet e tente de novo.'}
   finally{btn.disabled=false;btn.textContent=old}
 });
@@ -731,7 +748,7 @@ document.addEventListener('click',e=>{
   if(a)marcar(a.dataset.lido,thisMonth());
   if(n)marcar(n.dataset.naolido,'');
   if(qm){$('dDet').close();openQuem()}
-  if(ad)openForm();
+  if(ad)openForm(null,ad.dataset.add);
   if(ed){$('dDet').close();openForm(livros.find(b=>b.id===ed.dataset.edit))}
   if(dl){
     if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='Toque de novo para remover';return}
