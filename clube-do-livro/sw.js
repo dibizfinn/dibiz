@@ -1,5 +1,5 @@
 // Service worker do Clube do livro: guarda o app para abrir sem internet.
-const CACHE = 'clube-do-livro-v3';
+const CACHE = 'clube-do-livro-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192-v2.png', './icons/icon-512-v2.png',
   './icons/maskable-512-v2.png', './icons/apple-touch-icon-v2.png', './icons/favicon-32-v2.png',
   './covers/t01.jpg','./covers/t02.jpg','./covers/t03.jpg','./covers/t04.jpg','./covers/t05.jpg',

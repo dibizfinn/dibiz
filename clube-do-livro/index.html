@@ -192,28 +192,27 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 </style>
 
 <style>
-.wel{max-width:520px}
-.wel h2{font:500 26px Fraunces,Georgia,serif;margin:4px 0 6px}
-.wel .lead{color:var(--mut);margin:0 0 18px}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
-.steps .num{width:36px;height:36px;border-radius:50%;background:var(--pill);color:var(--acc);font:500 17px Fraunces,Georgia,serif;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--line)}
-.steps b{display:block;font-weight:600;margin-bottom:2px}
-.steps p{margin:0;font-size:15px;color:var(--mut)}
-.steps em{font-style:normal;font-weight:600;color:var(--ink)}
-.slot{display:flex;flex-direction:column;align-items:center;gap:4px}
-.done{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#2f6b3a;background:#e3efe0;border-radius:999px;padding:1px 7px 1px 5px;margin-bottom:-2px;position:relative;z-index:1}
-.done.big{font-size:13px;padding:3px 10px 3px 8px;margin:0 0 10px}
-.row{align-items:flex-end}
-.rList{display:grid;gap:8px}
-.rItem{display:flex;align-items:center;gap:10px;text-align:left;padding:8px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);width:100%}
-.rItem.on{box-shadow:inset 0 0 0 2px var(--acc);background:var(--pill)}
-.rEdit{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);display:grid;gap:10px}
-.rEdit h3{font-size:16px}
-.rRow{display:flex;gap:14px;align-items:flex-start}
-.av.big{width:72px;height:72px}
-.lbl{font-size:13px;font-weight:600;color:var(--mut)}
-.rEdit input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+.wel{max-width:560px;font-size:18px}
+.wel h2{font:500 28px/1.15 Fraunces,Georgia,serif;margin:4px 0 8px}
+.wel .lead{color:var(--ink);margin:0 0 18px;font-size:18px}
+.part{background:var(--bg);border-radius:16px;padding:16px;margin-bottom:16px}
+.part h3{font:600 20px/1.25 Inter,system-ui,sans-serif;margin:0 0 12px}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-size:14px;font-weight:600;border-radius:999px;padding:2px 10px;margin-right:4px;vertical-align:2px}
+.who{font-weight:700;margin:12px 0 6px;font-size:18px}
+.big{margin:0;padding-left:26px;display:grid;gap:10px;font-size:18px;line-height:1.45}
+.big b{font-weight:700}
+.ic{vertical-align:-5px;margin:0 2px}
+.ok{margin:14px 0 0;font-size:18px}
+.done2{margin:0 0 6px;font-weight:600;color:#2f6b3a;font-size:18px}
+.bigBtn{min-height:54px;font-size:18px;padding:0 22px;margin-top:12px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.steps .num{width:40px;height:40px;border-radius:50%;background:var(--pill);color:var(--acc);font:600 19px Fraunces,Georgia,serif;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--line)}
+.steps b{display:block;font-weight:700;margin-bottom:2px;font-size:18px}
+.steps p{margin:0;font-size:17px;color:var(--ink);line-height:1.45}
+.steps em{font-style:normal;font-weight:700;color:var(--acc)}
+.tip{margin:16px 0 0;font-size:16px;color:var(--mut)}
+.tip em{font-style:normal;font-weight:700}
 .welSign{margin:18px 0 0;text-align:center;font:italic 400 14px Fraunces,Georgia,serif;color:var(--mut)}
 .welSign b{font-style:normal;font-weight:500;color:var(--acc)}
 .results{display:grid;gap:8px}
@@ -253,17 +252,48 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 </div></dialog>
 <dialog id="dWel" class="wel" aria-labelledby="welT"><div class="dIn">
   <div class="dHead"><svg width="18" height="40" viewBox="0 0 18 40" aria-hidden="true"><path d="M0 0H18V40L9 32L0 40Z" fill="#8c3b2e"/></svg><button class="x" data-close="dWel" aria-label="Fechar">×</button></div>
-  <h2 id="welT">Seja muito bem-vindo(a) ao Clube do Livro!</h2>
-  <p class="lead">Sua estante já começa com os livros do clube em <em style="font-style:normal;font-weight:600;color:var(--ink)">Para ler</em>. Você também pode adicionar outros livros quando quiser. É bem fácil:</p>
-  <ol class="steps">
-    <li><span class="num">1</span><div><b>Primeiro, escolha o seu leitor</b><p>Toque no círculo com o bonequinho, embaixo de <em>Foto e leitores</em>. Ponha seu nome e sua foto. Se mais gente usa o app neste aparelho, cada um toca em <em>+ Adicionar leitor</em> e cria o seu. <em>Antes de adicionar um livro ou dar baixa numa leitura, confira se o seu nome está selecionado</em>: tudo vai para a estante de quem está escolhido.</p></div></li>
-    <li><span class="num">2</span><div><b>Adicione um livro</b><p>Toque em <em>+ Adicionar livro</em>, digite o nome e toque em <em>Buscar</em>. Escolha o livro certo na lista: o nome, o autor e a capa entram sozinhos. Depois toque em <em>Salvar na estante</em>. Se a capa não vier, toque no quadradinho <em>Toque para pôr a capa</em> e escolha uma foto.</p></div></li>
-    <li><span class="num">3</span><div><b>Dê baixa na leitura</b><p>Toque no livro na estante. Use <em>Comecei hoje</em> quando começar e <em>Terminei hoje</em> quando acabar. Se foi em outro dia, escolha a data nos campos <em>Início</em> e <em>Fim</em>.</p></div></li>
-    <li><span class="num">4</span><div><b>Veja suas estantes</b><p>Os livros ficam em <em>Para ler</em>, passam para <em>Lendo agora</em> e, quando você termina, vão para a estante do mês com um check e o mês em que acabou.</p></div></li>
-    <li><span class="num">5</span><div><b>Ranking dos leitores</b><p>Em <em>Ranking</em>, veja quem já leu mais livros, quantos leu este ano e o que cada um está lendo agora.</p></div></li>
-    <li><span class="num">6</span><div><b>Instale e guarde um backup</b><p>No iPhone, toque em <em>Compartilhar</em> e depois em <em>Adicionar à Tela de Início</em>. No Android ou no computador, use <em>Instalar app</em>. Os livros ficam guardados só neste aparelho, então de vez em quando use <em>Backup</em> para salvar uma cópia.</p></div></li>
-  </ol>
-  <div class="acts"><button class="btn pri" data-close="dWel">Começar</button></div>
+  <h2 id="welT">Bem-vinda ao Clube do Livro!</h2>
+  <p class="lead">Aqui ficam os livros do nosso clube. É bem fácil, é só seguir os passos.</p>
+
+  <section class="part" id="instPart">
+    <h3><span class="tag">Primeiro</span> Coloque o app no seu celular</h3>
+    <p class="done2" id="instDone" hidden>✓ O app já está no seu celular. Pode pular esta parte.</p>
+    <div class="how" id="howIos">
+      <p class="who">No iPhone:</p>
+      <ol class="big">
+        <li>Abra este link no <b>Safari</b>, o aplicativo da bússola azul.</li>
+        <li>Toque no botão <b>Compartilhar</b> <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>, que fica embaixo da tela.</li>
+        <li>Deslize para cima e toque em <b>Adicionar à Tela de Início</b>.</li>
+        <li>Toque em <b>Adicionar</b>, no canto de cima.</li>
+      </ol>
+    </div>
+    <div class="how" id="howAnd">
+      <p class="who">No Android (Samsung, Motorola e outros):</p>
+      <ol class="big">
+        <li>Abra este link no <b>Chrome</b>.</li>
+        <li>Toque nos <b>três pontinhos</b> <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>, no canto de cima.</li>
+        <li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
+        <li>Toque em <b>Instalar</b> para confirmar.</li>
+      </ol>
+      <button class="btn pri bigBtn" id="welInst" hidden>Instalar agora</button>
+    </div>
+    <p class="ok">Pronto! Vai aparecer na tela do celular o desenho de uma <b>pilha de livros coloridos</b>. É só tocar nele para abrir o clube.</p>
+  </section>
+
+  <section class="part">
+    <h3><span class="tag">Depois</span> Como usar</h3>
+    <ol class="steps">
+      <li><span class="num">1</span><div><b>Coloque o seu nome</b><p>Toque no bonequinho <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> e escreva o seu nome. Se mais alguém usa o mesmo celular, toque em <em>+ Adicionar leitor</em> para a outra pessoa. Antes de marcar um livro, veja se o <em>seu nome</em> está escolhido.</p></div></li>
+      <li><span class="num">2</span><div><b>Os livros do clube já estão lá</b><p>Eles ficam na prateleira <em>Para ler</em>.</p></div></li>
+      <li><span class="num">3</span><div><b>Começou a ler?</b><p>Toque na capa do livro e depois em <em>Comecei hoje</em>.</p></div></li>
+      <li><span class="num">4</span><div><b>Terminou?</b><p>Toque na capa e depois em <em>Terminei hoje</em>. O livro ganha um ✓ com o mês.</p></div></li>
+      <li><span class="num">5</span><div><b>Quer ler outro livro?</b><p>Toque em <em>+ Livro</em>, escreva o nome e toque em <em>Buscar</em>. Escolha o livro na lista e toque em <em>Salvar na estante</em>.</p></div></li>
+      <li><span class="num">6</span><div><b>Quem leu mais?</b><p>Toque em <em>Ranking</em> para ver.</p></div></li>
+    </ol>
+    <p class="tip">Dica: os livros ficam guardados só no seu celular. Se for trocar de celular, peça ajuda para usar o botão <em>Backup</em>.</p>
+  </section>
+
+  <div class="acts"><button class="btn pri bigBtn" data-close="dWel">Entendi, vamos lá!</button></div>
   <p class="welSign">criado por <b>@dibiz</b></p>
 </div></dialog>
 
@@ -561,9 +591,18 @@ $('nHelp').addEventListener('click',()=>$('dWel').showModal());
 $('q').addEventListener('input',render);
 for(const b of['btnAdd','btnAdd2'])$(b).addEventListener('click',()=>openForm());
 
+/* como usar: mostra só o jeito de instalar deste aparelho */
+(function(){
+  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+  const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(installed){$('instDone').hidden=false;$('howIos').hidden=true;$('howAnd').hidden=true;document.querySelector('#instPart .ok').hidden=true}
+  else if(ios)$('howAnd').hidden=true;
+  else if(and)$('howIos').hidden=true;
+})();
 /* instalar */
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInst').hidden=false});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInst').hidden=false;$('welInst').hidden=false});
+$('welInst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('btnInst').hidden=true;$('welInst').hidden=true});
 $('btnInst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('btnInst').hidden=true});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
