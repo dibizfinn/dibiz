@@ -51,12 +51,12 @@
       #root { display: flex; height: 100%; flex: 1; }
     </style>
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-    <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"bf8bb36f-4336-445e-b6c9-918a02910804",safari_web_id:"web.onesignal.auto.599df49f-4478-46e8-9089-3c95d63b63cf",serviceWorkerPath:"dibiz/push/onesignal/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/dibiz/push/onesignal/"},notifyButton:{enable:false},promptOptions:{autoPrompt:false}});});</script>
+    <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"bf8bb36f-4336-445e-b6c9-918a02910804",safari_web_id:"web.onesignal.auto.599df49f-4478-46e8-9089-3c95d63b63cf",serviceWorkerPath:"dibiz/push/onesignal/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/dibiz/push/onesignal/"},notifyButton:{enable:false},promptOptions:{autoPrompt:false}});try{OneSignal.User.addTags({tipo:'eu'});}catch(e){}});</script>
   </head>
   <body>
     <noscript>Ative o JavaScript para usar o Financeiro.</noscript>
     <div id="root"></div>
-    <script src="js/app.js?v=7144bf10d3" defer></script>
+    <script src="js/app.js?v=3cc53849d4" defer></script>
     <script>
       // trocou o modo claro/escuro do aparelho: recarrega para aplicar as cores
       try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!localStorage.getItem('financasTemaV1')) location.reload(); }); } catch (e) {}
