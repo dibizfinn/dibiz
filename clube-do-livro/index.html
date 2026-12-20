@@ -266,6 +266,9 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .res .th img{width:100%;height:100%;object-fit:cover}
 .res b{display:block;font-size:14px;line-height:1.25}
 .res span{font-size:12px;color:var(--mut)}
+.res{align-items:start}
+.res .rs{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:13px;line-height:1.4;color:var(--ink)}
+.res .rs.wait{color:var(--mut);font-style:italic}
 .rank{display:grid;gap:12px;max-width:760px}
 .rk{display:grid;grid-template-columns:44px 52px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--panel);border-radius:16px;padding:12px 16px;text-align:left;width:100%;box-shadow:0 2px 10px rgb(80 55 30/.06)}
 .rk.on{box-shadow:inset 0 0 0 2px var(--acc)}
@@ -596,8 +599,15 @@ $('btnBuscar').addEventListener('click',async()=>{
     if(!found.length)found=await buscaOL(t);
     found=found.slice(0,6);
     if(!found.length){$('hint').textContent='Não encontrei esse livro. Escreva o nome, o autor e o resumo à mão.';return}
-    $('hint').textContent='Toque no livro certo:';
-    $('results').innerHTML=found.map((d,i)=>`<button type="button" class="res" data-res="${i}"><span class="th">${okImg(d.thumb)?`<img src="${esc(d.thumb)}" alt="" loading="lazy">`:''}</span><span><b>${esc(d.titulo)}</b><span>${esc(d.autor)}${d.ano?' · '+esc(d.ano):''}</span></span></button>`).join('');
+    $('hint').textContent='Toque no livro certo (o resumo aparece embaixo de cada um):';
+    $('results').innerHTML=found.map((d,i)=>`<button type="button" class="res" data-res="${i}"><span class="th">${okImg(d.thumb)?`<img src="${esc(d.thumb)}" alt="" loading="lazy">`:''}</span><span><b>${esc(d.titulo)}</b><span>${esc(d.autor)}${d.ano?' · '+esc(d.ano):''}</span><span class="rs${d.resumo?'':' wait'}" data-rs="${i}">${d.resumo?esc(d.resumo):'Buscando o resumo…'}</span></span></button>`).join('');
+    const lista=found,cache={};
+    lista.forEach(async(d,i)=>{
+      if(!d.resumo){const k=d.titulo.toLowerCase();cache[k]=cache[k]||resumoWiki(d.titulo);d.resumo=(await cache[k])||(await resumoOL(d.olKey))||'';d.resumoOk=true}
+      if(found!==lista)return;
+      const el=document.querySelector(`[data-rs="${i}"]`);if(!el)return;
+      el.classList.toggle('wait',!d.resumo);el.textContent=d.resumo||'Sem resumo deste livro.';
+    });
   }catch{$('hint').textContent='A busca não funcionou agora. Confira a internet ou preencha à mão.'}
   finally{b.disabled=false;b.textContent='Buscar'}
 });
@@ -607,6 +617,7 @@ $('results').addEventListener('click',async e=>{
   if(okImg(d.capa)){pendingImg=d.capa;setPick(d.capa)}
   $('results').innerHTML='';
   if(d.resumo){$('fResumo').value=d.resumo;$('hint').textContent='Pronto! O resumo já veio. Confira e toque em Indicar.';return}
+  if(d.resumoOk){$('hint').textContent='Não achei o resumo deste livro. Se quiser, escreva umas linhas sobre ele.';return}
   $('hint').textContent='Buscando o resumo…';
   const r=(await resumoWiki(d.titulo))||(await resumoOL(d.olKey));
   if(r){$('fResumo').value=r;$('hint').textContent='Pronto! Confira o resumo e toque em Indicar.'}
