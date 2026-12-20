@@ -50,11 +50,13 @@
       html[data-theme="light"] body {         background:           radial-gradient(420px 300px at 0% 0%, rgba(230,197,202,0.55) 0%, transparent 70%),           radial-gradient(360px 260px at 100% 30%, rgba(205,186,123,0.30) 0%, transparent 70%),           #EDE6DE;         background-attachment: fixed;       }
       #root { display: flex; height: 100%; flex: 1; }
     </style>
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"bf8bb36f-4336-445e-b6c9-918a02910804",safari_web_id:"web.onesignal.auto.599df49f-4478-46e8-9089-3c95d63b63cf",serviceWorkerPath:"dibiz/sw.js",serviceWorkerParam:{scope:"/dibiz/"},notifyButton:{enable:false},promptOptions:{autoPrompt:false}});});</script>
   </head>
   <body>
     <noscript>Ative o JavaScript para usar o Financeiro.</noscript>
     <div id="root"></div>
-    <script src="js/app.js?v=60a8e269f7" defer></script>
+    <script src="js/app.js?v=c161e574f2" defer></script>
     <script>
       // trocou o modo claro/escuro do aparelho: recarrega para aplicar as cores
       try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!localStorage.getItem('financasTemaV1')) location.reload(); }); } catch (e) {}
