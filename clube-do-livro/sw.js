@@ -1,7 +1,9 @@
 // Service worker do Clube do livro: guarda o app para abrir sem internet.
-const CACHE = 'clube-do-livro-v1';
+const CACHE = 'clube-do-livro-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+  './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
+  './covers/t01.jpg','./covers/t02.jpg','./covers/t03.jpg','./covers/t04.jpg','./covers/t05.jpg',
+  './covers/t06.jpg','./covers/t07.jpg','./covers/t08.jpg','./covers/t09.jpg','./covers/t10.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

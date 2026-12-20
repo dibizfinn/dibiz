@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clube do livro</title>
 <meta name="description" content="Sua estante de leituras: livros para ler, lendo agora e lidos por mês.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clube do livro">
+<meta property="og:title" content="Clube do livro">
+<meta property="og:description" content="10 livros para ler juntos. Monte sua estante, marque o que já leu e veja o ranking dos leitores. Criado por @dibiz.">
+<meta property="og:image" content="https://dibizfinn.github.io/dibiz/clube-do-livro/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://dibizfinn.github.io/dibiz/clube-do-livro/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dibizfinn.github.io/dibiz/clube-do-livro/previa.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f2eee8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -244,7 +254,7 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 <dialog id="dWel" class="wel" aria-labelledby="welT"><div class="dIn">
   <div class="dHead"><svg width="18" height="40" viewBox="0 0 18 40" aria-hidden="true"><path d="M0 0H18V40L9 32L0 40Z" fill="#8c3b2e"/></svg><button class="x" data-close="dWel" aria-label="Fechar">×</button></div>
   <h2 id="welT">Seja muito bem-vindo(a) ao Clube do Livro!</h2>
-  <p class="lead">Aqui você guarda os livros que quer ler, os que está lendo e os que já terminou. É bem fácil:</p>
+  <p class="lead">Sua estante já começa com os livros do clube em <em style="font-style:normal;font-weight:600;color:var(--ink)">Para ler</em>. Você também pode adicionar outros livros quando quiser. É bem fácil:</p>
   <ol class="steps">
     <li><span class="num">1</span><div><b>Primeiro, escolha o seu leitor</b><p>Toque no círculo com o bonequinho, embaixo de <em>Foto e leitores</em>. Ponha seu nome e sua foto. Se mais gente usa o app neste aparelho, cada um toca em <em>+ Adicionar leitor</em> e cria o seu. <em>Antes de adicionar um livro ou dar baixa numa leitura, confira se o seu nome está selecionado</em>: tudo vai para a estante de quem está escolhido.</p></div></li>
     <li><span class="num">2</span><div><b>Adicione um livro</b><p>Toque em <em>+ Adicionar livro</em>, digite o nome e toque em <em>Buscar</em>. Escolha o livro certo na lista: o nome, o autor e a capa entram sozinhos. Depois toque em <em>Salvar na estante</em>. Se a capa não vier, toque no quadradinho <em>Toque para pôr a capa</em> e escolha uma foto.</p></div></li>
@@ -297,6 +307,7 @@ const uidGen=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const CHECK='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PERSON='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
+const PADRAO=[{"k": "t01", "titulo": "Água Fresca para as Flores", "autor": "Valérie Perrin", "resumo": "Violette cuida de um cemitério numa pequena cidade da Borgonha e leva uma vida tranquila, até que um policial aparece com um pedido estranho: a mãe dele queria ser enterrada ao lado de um desconhecido. A partir daí, o passado de Violette começa a vir à tona."}, {"k": "t02", "titulo": "A Natureza da Mordida", "autor": "Carla Madeira", "resumo": "Uma jovem e uma senhora mais velha se conhecem por acaso e começam a se encontrar para conversar. Nessas conversas aparecem feridas, segredos e afetos que ligam a vida das duas."}, {"k": "t03", "titulo": "O que Resta de Nós", "autor": "Virginie Grimaldi", "resumo": "Jeanne, viúva aos 74 anos, passa a dividir o apartamento com Théo, um jovem aprendiz de padeiro, e com Iris, uma mulher que foge do passado. São três solidões que, pouco a pouco, aprendem a conviver e a cuidar umas das outras."}, {"k": "t04", "titulo": "A Cabeça do Santo", "autor": "Socorro Acioli", "resumo": "Para cumprir uma promessa feita à mãe, Samuel caminha até Candeia, no sertão do Ceará. Abrigado dentro da cabeça oca de uma estátua de Santo Antônio, ele começa a ouvir as preces das mulheres da cidade, e isso muda o destino de todo mundo."}, {"k": "t05", "titulo": "A Amendoeira", "autor": "Michelle Cohen Corasanti", "resumo": "Ahmed é um menino palestino que cresce em território ocupado e vê a família passar por perdas duras. Com seu talento para a ciência, ele encontra no estudo um caminho para sair da pobreza e buscar a paz."}, {"k": "t06", "titulo": "Coisas Humanas", "autor": "Karine Tuil", "resumo": "A vida de uma família influente de Paris desmorona quando o filho é acusado de estupro por uma jovem. O romance acompanha a acusação e o julgamento, discutindo consentimento, poder e quem tem direito à própria versão da verdade."}, {"k": "t07", "titulo": "Bolo de Limão com Sementes de Papoula", "autor": "Cristina Campos", "resumo": "Anna e Marina, irmãs afastadas há anos, se reencontram em Maiorca para decidir o que fazer com uma antiga padaria que herdaram. Entre receitas e lembranças, elas refazem o laço entre si e repensam a própria vida."}, {"k": "t08", "titulo": "A Vida Invisível de Eurídice Gusmão", "autor": "Martha Batalha", "resumo": "No Rio de Janeiro dos anos 1940, Eurídice é uma mulher cheia de talento presa ao papel de dona de casa, enquanto a irmã, Guida, fugiu de casa para viver um amor. Cada uma enfrenta de um jeito o machismo da época."}, {"k": "t09", "titulo": "Terra Partida", "autor": "Clare Leslie Hall", "resumo": "Beth vive com o marido, Frank, numa fazenda em Dorset, quando Gabriel, seu amor da adolescência, volta à cidade com o filho. O reencontro a obriga a escolher entre a vida que construiu e a que um dia sonhou ter."}, {"k": "t10", "titulo": "A Paciente Silenciosa", "autor": "Alex Michaelides", "resumo": "Alicia, uma pintora famosa, mata o marido e nunca mais diz uma palavra. O psicoterapeuta Theo Faber fica obcecado em fazê-la falar e descobrir o que realmente aconteceu naquela noite."}];
 /* armazenamento no aparelho (IndexedDB) */
 let dbp=null;
 const openDB=()=>dbp??=new Promise((res,rej)=>{const r=indexedDB.open('clube-do-livro',1);
@@ -317,7 +328,8 @@ const mine=()=>books.filter(b=>b.leitor===cur);
 const curReader=()=>readers.find(r=>r.id===cur)||readers[0];
 const rName=r=>r?.nome?.trim()||'Leitor(a)';
 const avatar=(r,cls='av')=>`<span class="${cls}">${r?.fotoId&&imgUrl(r.fotoId)?`<img src="${imgUrl(r.fotoId)}" alt="">`:PERSON}</span>`;
-const coverSrc=b=>b.coverId&&imgUrl(b.coverId)?imgUrl(b.coverId):(b.coverUrl&&/^https:\/\//.test(b.coverUrl)?b.coverUrl:'');
+const okCover=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^covers\/t\d\d\.jpg$/.test(u));
+const coverSrc=b=>b.coverId&&imgUrl(b.coverId)?imgUrl(b.coverId):(okCover(b.coverUrl)?b.coverUrl:'');
 const cover=(b,tag='div',attrs='')=>{const src=coverSrc(b);return`<${tag} class="bk" ${attrs}>${src?`<img src="${esc(src)}" alt="Capa de ${esc(b.titulo)}" loading="lazy">`:`<div class="gen" style="background:${pal[hash(b.titulo||'')%pal.length]}"><b>${esc(b.titulo)}</b><span>${esc(b.autor)}</span></div>`}</${tag}>`};
 const bookBtn=b=>cover(b,'button',`type="button" data-open="${esc(b.id)}" aria-label="${esc(b.titulo)}"`);
 const doneTag=b=>{if(!b.fim)return'';const[y,m]=b.fim.split('-');return`<span class="done">${CHECK} ${MES3[+m-1]}/${y.slice(2)}</span>`};
@@ -480,7 +492,7 @@ function renderReaders(){
 $('me').addEventListener('click',()=>{renderReaders();$('dReaders').showModal()});
 $('dReaders').addEventListener('click',async e=>{
   const it=e.target.closest('[data-r]');if(it){pickReader(it.dataset.r);renderReaders();return}
-  if(e.target.closest('#rAdd')){const n={id:uidGen('r'),nome:'',fotoId:null,criado:Date.now()};readers.push(n);await saveReader(n);pickReader(n.id);renderReaders();$('rName').focus();return}
+  if(e.target.closest('#rAdd')){const n={id:uidGen('r'),nome:'',fotoId:null,criado:Date.now()};readers.push(n);await saveReader(n);await seed(n);pickReader(n.id);renderReaders();$('rName').focus();return}
   if(e.target.closest('#rPhoto')){$('meFile').click();return}
   const d=e.target.closest('#rDel');
   if(d){
@@ -523,8 +535,8 @@ $('bakFile').addEventListener('change',async e=>{
   try{
     const d=JSON.parse(await f.text());if(d.app!=='clube-do-livro'||!Array.isArray(d.livros)||!Array.isArray(d.leitores))throw 0;
     for(const[id,url]of Object.entries(d.imagens||{})){if(typeof url!=='string'||!url.startsWith('data:image/'))continue;const bin=atob(url.split(',')[1]);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:url.slice(5,url.indexOf(';'))});await put('images',blob,String(id));urls.set(String(id),URL.createObjectURL(blob))}
-    for(const r of d.leitores)if(r&&typeof r.id==='string')await put('readers',{id:r.id,nome:String(r.nome||''),fotoId:r.fotoId?String(r.fotoId):null,criado:r.criado||0});
-    for(const b of d.livros)if(b&&typeof b.id==='string'&&b.titulo)await put('books',{id:b.id,leitor:String(b.leitor||''),titulo:String(b.titulo),autor:String(b.autor||''),inicio:/^\d{4}-\d{2}-\d{2}$/.test(b.inicio)?b.inicio:'',fim:/^\d{4}-\d{2}-\d{2}$/.test(b.fim)?b.fim:'',resumo:String(b.resumo||''),coverId:b.coverId?String(b.coverId):null,coverUrl:typeof b.coverUrl==='string'&&b.coverUrl.startsWith('https://')?b.coverUrl:null,atualizado:b.atualizado||0});
+    for(const r of d.leitores)if(r&&typeof r.id==='string')await put('readers',{id:r.id,nome:String(r.nome||''),fotoId:r.fotoId?String(r.fotoId):null,criado:r.criado||0,semeado:r.semeado?1:0});
+    for(const b of d.livros)if(b&&typeof b.id==='string'&&b.titulo)await put('books',{id:b.id,leitor:String(b.leitor||''),titulo:String(b.titulo),autor:String(b.autor||''),inicio:/^\d{4}-\d{2}-\d{2}$/.test(b.inicio)?b.inicio:'',fim:/^\d{4}-\d{2}-\d{2}$/.test(b.fim)?b.fim:'',resumo:String(b.resumo||''),coverId:b.coverId?String(b.coverId):null,coverUrl:okCover(b.coverUrl)?b.coverUrl:null,atualizado:b.atualizado||0});
     await loadAll();$('bakMsg').textContent=`Pronto! Backup aberto: ${d.livros.length} livros.`;
   }catch{$('bakMsg').textContent='Esse arquivo não é um backup do Clube do livro.'}
 });
@@ -555,10 +567,20 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnI
 $('btnInst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('btnInst').hidden=true});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
+async function seed(r){
+  if(r.semeado)return;
+  const t=Date.now();
+  for(const[i,p]of PADRAO.entries()){
+    const rec={id:`pad-${p.k}-${r.id}`,leitor:r.id,titulo:p.titulo,autor:p.autor,inicio:'',fim:'',resumo:p.resumo,coverId:null,coverUrl:`covers/${p.k}.jpg`,padrao:true,atualizado:t+i};
+    if(!books.some(b=>b.id===rec.id)){await put('books',rec);books.push(rec)}
+  }
+  r.semeado=1;await saveReader(r);
+}
 async function loadAll(){
   [books,readers]=await Promise.all([all('books'),all('readers')]);
   if(!readers.length){const r={id:uidGen('r'),nome:'',fotoId:null,criado:Date.now()};await saveReader(r);readers=[r]}
   readers.sort((a,b)=>(a.criado||0)-(b.criado||0));
+  for(const r of readers)await seed(r);
   await loadImgs([...books.map(b=>b.coverId),...readers.map(r=>r.fotoId)]);
   let saved=null;try{saved=localStorage.getItem('clube_cur')}catch{}
   cur=readers.some(r=>r.id===cur)?cur:readers.some(r=>r.id===saved)?saved:readers[0].id;
