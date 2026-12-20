@@ -1,0 +1,17 @@
+{
+  "name": "Minhas Séries e Filmes",
+  "short_name": "Séries e Filmes",
+  "description": "Guarde o que você está assistindo, com temporadas, episódios e indicações. Criado por @dibiz.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f6f3",
+  "theme_color": "#f8f6f3",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
