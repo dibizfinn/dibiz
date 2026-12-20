@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clube do livro</title>
+<title>Violette - Clube do Livro</title>
 <meta name="description" content="Sua estante de leituras: livros para ler, lendo agora e lidos por mês.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Clube do livro">
-<meta property="og:title" content="Clube do livro">
+<meta property="og:site_name" content="Violette - Clube do Livro">
+<meta property="og:title" content="Violette - Clube do Livro">
 <meta property="og:description" content="10 livros para ler juntos. Monte sua estante, marque o que já leu e veja o ranking dos leitores. Criado por @dibiz.">
-<meta property="og:image" content="https://dibizfinn.github.io/dibiz/clube-do-livro/previa.jpg">
+<meta property="og:image" content="https://dibizfinn.github.io/dibiz/clube-do-livro/previa2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://dibizfinn.github.io/dibiz/clube-do-livro/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://dibizfinn.github.io/dibiz/clube-do-livro/previa.jpg">
+<meta name="twitter:image" content="https://dibizfinn.github.io/dibiz/clube-do-livro/previa2.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f2eee8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Clube do livro">
+<meta name="apple-mobile-web-app-title" content="Violette">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,8 +46,8 @@ aside{padding:26px 18px;border-right:2px dashed var(--line);display:flex;flex-di
 .logo{display:flex;align-items:flex-start;gap:10px;margin:0}
 .logo svg{flex:none;margin-top:-26px}
 .logo span{display:flex;flex-direction:column;line-height:1.05}
-.logo i{font:italic 400 19px Fraunces,Georgia,serif;color:var(--acc)}
-.logo b{font:500 26px Fraunces,Georgia,serif;color:var(--ink)}
+.logo b{font:500 30px Fraunces,Georgia,serif;color:var(--ink)}
+.logo i{font:italic 400 17px Fraunces,Georgia,serif;color:var(--acc)}
 nav{display:grid;gap:6px}
 nav button{display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left;color:var(--mut);font-weight:500}
 nav button[aria-current=true]{background:var(--pill);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -74,7 +74,7 @@ nav button[aria-current=true]{background:var(--pill);color:var(--ink);box-shadow
 <aside>
   <h1 class="logo">
     <svg width="20" height="46" viewBox="0 0 18 40" aria-hidden="true"><path d="M0 0H18V40L9 32L0 40Z" fill="#8c3b2e"/></svg>
-    <span><i>clube do</i><b>livro</b></span>
+    <span><b>Violette</b><i>clube do livro</i></span>
   </h1>
   <nav aria-label="Visões">
     <button id="nShelves" aria-current="true">Estantes</button>
@@ -168,6 +168,11 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .dates span{background:var(--pill);border-radius:8px;padding:4px 10px}
 .dates em{font-style:normal;color:var(--mut)}
 .sum{white-space:pre-wrap;margin:16px 0 0}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.done{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#2f6b3a;background:#e3efe0;border-radius:999px;padding:2px 8px 2px 6px;margin-bottom:-2px;position:relative;z-index:1;white-space:nowrap}
+.done.big{font-size:14px;padding:4px 12px 4px 9px;margin:0 0 10px}
+.chk{display:flex!important;align-items:center;gap:10px;font-size:16px!important;color:var(--ink)!important;min-height:44px}
+.chk input{width:22px!important;height:22px;min-height:0!important;accent-color:#2f6b3a}
 .quick{display:grid;gap:10px;margin-top:4px}
 .quick .btn{justify-self:start}
 .quick label{font-size:13px;font-weight:600;color:var(--mut);display:grid;gap:4px}
@@ -252,7 +257,7 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 </div></dialog>
 <dialog id="dWel" class="wel" aria-labelledby="welT"><div class="dIn">
   <div class="dHead"><svg width="18" height="40" viewBox="0 0 18 40" aria-hidden="true"><path d="M0 0H18V40L9 32L0 40Z" fill="#8c3b2e"/></svg><button class="x" data-close="dWel" aria-label="Fechar">×</button></div>
-  <h2 id="welT">Bem-vinda ao Clube do Livro!</h2>
+  <h2 id="welT">Bem-vinda ao Violette - Clube do Livro!</h2>
   <p class="lead">Aqui ficam os livros do nosso clube. É bem fácil, é só seguir os passos.</p>
 
   <section class="part" id="instPart">
@@ -285,10 +290,9 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
     <ol class="steps">
       <li><span class="num">1</span><div><b>Coloque o seu nome</b><p>Toque no bonequinho <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> e escreva o seu nome. Se mais alguém usa o mesmo celular, toque em <em>+ Adicionar leitor</em> para a outra pessoa. Antes de marcar um livro, veja se o <em>seu nome</em> está escolhido.</p></div></li>
       <li><span class="num">2</span><div><b>Os livros do clube já estão lá</b><p>Eles ficam na prateleira <em>Para ler</em>.</p></div></li>
-      <li><span class="num">3</span><div><b>Começou a ler?</b><p>Toque na capa do livro e depois em <em>Comecei hoje</em>.</p></div></li>
-      <li><span class="num">4</span><div><b>Terminou?</b><p>Toque na capa e depois em <em>Terminei hoje</em>. O livro ganha um ✓ com o mês.</p></div></li>
-      <li><span class="num">5</span><div><b>Quer ler outro livro?</b><p>Toque em <em>+ Livro</em>, escreva o nome e toque em <em>Buscar</em>. Escolha o livro na lista e toque em <em>Salvar na estante</em>.</p></div></li>
-      <li><span class="num">6</span><div><b>Quem leu mais?</b><p>Toque em <em>Ranking</em> para ver.</p></div></li>
+      <li><span class="num">3</span><div><b>Já leu um livro?</b><p>Toque na capa do livro e depois em <em>Já li este livro</em>. Ele ganha um ✓ com o mês. Se leu em outro mês, é só trocar o mês ali mesmo.</p></div></li>
+      <li><span class="num">4</span><div><b>Quer ler outro livro?</b><p>Toque em <em>+ Livro</em>, escreva o nome e toque em <em>Buscar</em>. Escolha o livro na lista e toque em <em>Salvar na estante</em>.</p></div></li>
+      <li><span class="num">5</span><div><b>Quem leu mais?</b><p>Toque em <em>Ranking</em> para ver.</p></div></li>
     </ol>
     <p class="tip">Dica: os livros ficam guardados só no seu celular. Se for trocar de celular, peça ajuda para usar o botão <em>Backup</em>.</p>
   </section>
@@ -316,8 +320,8 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
     <p class="hint" id="hint"></p>
     <div class="results" id="results"></div>
     <div class="two">
-      <div><label for="fIni">Início da leitura</label><input type="date" id="fIni"></div>
-      <div><label for="fFim">Fim da leitura</label><input type="date" id="fFim"></div>
+      <div><label class="chk" for="fLido"><input type="checkbox" id="fLido"> Já li este livro</label></div>
+      <div><label for="fMes">Mês em que leu</label><input type="month" id="fMes" disabled></div>
     </div>
     <div><label for="fResumo">Breve resumo</label><textarea id="fResumo" placeholder="Do que trata o livro, o que achou…"></textarea></div>
     <div class="acts" style="margin-top:4px"><button type="submit" class="btn pri" id="btnSave">Salvar na estante</button></div>
@@ -375,38 +379,34 @@ function render(){
   renderMe();
   const my=mine(),y=String(new Date().getFullYear()),lidos=my.filter(b=>b.fim);
   $('sTotal').textContent=lidos.length;$('sAno').textContent=lidos.filter(b=>b.fim.startsWith(y)).length;$('sAnoLbl').textContent='em '+y;
-  const lendo=my.filter(b=>b.inicio&&!b.fim).sort((a,b)=>b.inicio.localeCompare(a.inicio));
-  const c=$('cont');
-  if(lendo[0]){c.hidden=false;c.innerHTML=`Continuar lendo${bookBtn(lendo[0])}<b>${esc(lendo[0].titulo)}</b>`}else c.hidden=true;
+  $('cont').hidden=true;
   if(!loaded){$('view').innerHTML='';return}
   if(view==='rank'){renderRank();return}
   const list=filtered();
   if(!my.length){$('view').innerHTML=`<div class="empty">A estante de ${esc(rName(curReader()))} está vazia.<br>Toque em “Adicionar livro” para pôr o primeiro.</div>`;return}
   if(!list.length){$('view').innerHTML='<div class="empty">Nenhum livro com esse nome.</div>';return}
   if(view==='all'){
-    const s=[...list].sort((a,b)=>(b.fim||b.inicio||'').localeCompare(a.fim||a.inicio||''));
-    $('view').innerHTML=`<div class="grid">${s.map(b=>`<button class="card" data-open="${esc(b.id)}">${cover(b)}<div><h3>${esc(b.titulo)}</h3><p>${esc(b.autor)}</p>${b.fim?`<p>${doneLong(b)}</p>`:`<p>${b.inicio?'Lendo desde '+fmt(b.inicio):'Para ler'}</p>`}${b.resumo?`<p class="s">${esc(b.resumo)}</p>`:''}</div></button>`).join('')}</div>`;
+    const s=[...list].sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
+    $('view').innerHTML=`<div class="grid">${s.map(b=>`<button class="card" data-open="${esc(b.id)}">${cover(b)}<div><h3>${esc(b.titulo)}</h3><p>${esc(b.autor)}</p>${b.fim?`<p>${doneLong(b)}</p>`:'<p>Para ler</p>'}${b.resumo?`<p class="s">${esc(b.resumo)}</p>`:''}</div></button>`).join('')}</div>`;
     return;
   }
   let html='';
-  const pl=list.filter(b=>!b.inicio&&!b.fim);if(pl.length)html+=shelf('Para ler',pl);
-  const ln=list.filter(b=>b.inicio&&!b.fim);if(ln.length)html+=shelf('Lendo agora',ln);
+  const pl=list.filter(b=>!b.fim);if(pl.length)html+=shelf('Para ler',pl);
   const groups={};list.filter(b=>b.fim).forEach(b=>(groups[b.fim.slice(0,7)]??=[]).push(b));
-  Object.keys(groups).sort().reverse().forEach(k=>{const[yy,mm]=k.split('-');html+=shelf(`${MES[+mm-1]} de ${yy}`,groups[k].sort((a,b)=>b.fim.localeCompare(a.fim)))});
+  Object.keys(groups).sort().reverse().forEach(k=>{const[yy,mm]=k.split('-');html+=shelf(`Lidos em ${MES[+mm-1].toLowerCase()} de ${yy}`,groups[k].sort((a,b)=>b.fim.localeCompare(a.fim)))});
   $('view').innerHTML=html;
 }
 
 function renderRank(){
   const y=String(new Date().getFullYear());
   const rows=readers.map(r=>{const bs=books.filter(b=>b.leitor===r.id),lid=bs.filter(b=>b.fim);
-    const now=bs.filter(b=>b.inicio&&!b.fim).sort((a,b)=>b.inicio.localeCompare(a.inicio))[0];
-    return{r,total:lid.length,ano:lid.filter(b=>b.fim.startsWith(y)).length,now}}).sort((a,b)=>b.total-a.total||b.ano-a.ano||rName(a.r).localeCompare(rName(b.r)));
+    return{r,total:lid.length,ano:lid.filter(b=>b.fim.startsWith(y)).length}}).sort((a,b)=>b.total-a.total||b.ano-a.ano||rName(a.r).localeCompare(rName(b.r)));
   const max=Math.max(1,...rows.map(x=>x.total));
   let pos=0,prev=null;
   $('view').innerHTML=`<section class="shelfSec"><div class="shelfHd"><h2>Ranking dos leitores</h2><span>quem já leu mais</span></div>
   <div class="rank">${rows.map((x,i)=>{if(x.total!==prev){pos=i+1;prev=x.total}
     return`<button class="rk${x.r.id===cur?' on':''}" data-pick="${esc(x.r.id)}"><span class="pos${pos<=3&&x.total>0?' p'+pos:''}">${pos}º</span>${avatar(x.r)}
-    <span><b>${esc(rName(x.r))}</b><small>${x.ano} ${x.ano===1?'lido':'lidos'} em ${y}${x.now?` · lendo ${esc(x.now.titulo)}`:''}</small><span class="bar"><i style="width:${Math.round(x.total/max*100)}%"></i></span></span>
+    <span><b>${esc(rName(x.r))}</b><small>${x.ano} ${x.ano===1?'lido':'lidos'} em ${y}</small><span class="bar"><i style="width:${Math.round(x.total/max*100)}%"></i></span></span>
     <span class="big2"><strong>${x.total}</strong><span>${x.total===1?'livro lido':'livros lidos'}</span></span></button>`}).join('')}</div>
   ${readers.length<2?'<p class="rkNote">Para ter ranking, cada pessoa cria o próprio leitor em “Foto e leitores”.</p>':''}</section>`;
 }
@@ -417,9 +417,9 @@ function openDet(id){
   $('detBody').innerHTML=`<div class="dHead"><h2>Detalhes</h2><button class="x" data-close="dDet" aria-label="Fechar">×</button></div>
   <div class="det">${cover(b)}<div><h3>${esc(b.titulo)}</h3><p class="au">${esc(b.autor)}</p>${doneLong(b)}
   <div class="quick">
-    ${!b.inicio?`<button class="btn pri" data-q="ini" data-id="${esc(b.id)}">Comecei hoje</button>`:(!b.fim?`<button class="btn pri" data-q="fim" data-id="${esc(b.id)}">Terminei hoje</button>`:'')}
-    <div class="two"><label>Início<input type="date" class="qd" data-k="inicio" data-id="${esc(b.id)}" value="${esc(b.inicio)}"></label>
-    <label>Fim<input type="date" class="qd" data-k="fim" data-id="${esc(b.id)}" value="${esc(b.fim)}"></label></div>
+    ${!b.fim?`<button class="btn pri bigBtn" data-lido="${esc(b.id)}">${CHECK} Já li este livro</button>`
+    :`<label>Mês em que leu<input type="month" class="qm" data-id="${esc(b.id)}" value="${esc(b.fim.slice(0,7))}"></label>
+      <button class="btn" data-naolido="${esc(b.id)}">Ainda não li (desmarcar)</button>`}
     <p class="hint" id="qMsg"></p></div>
   </div></div>
   ${b.resumo?`<p class="sum">${esc(b.resumo)}</p>`:'<p class="sum" style="color:var(--mut)">Sem resumo ainda. Toque em Editar para escrever um.</p>'}
@@ -429,17 +429,18 @@ function openDet(id){
 const todayStr=()=>{const n=new Date();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
 async function setDate(id,k,v){
   const b=books.find(x=>x.id===id);if(!b)return;
-  const rec={...b,[k]:v,atualizado:Date.now()};if(k==='fim'&&v&&!rec.inicio)rec.inicio=v;
+  const rec={...b,[k]:v,atualizado:Date.now()};
   try{await put('books',rec);Object.assign(b,rec);render();openDet(id)}catch{const m=$('qMsg');if(m)m.textContent='Não consegui salvar a data.'}
 }
-document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)setDate(q.dataset.id,q.dataset.q==='ini'?'inicio':'fim',todayStr())});
-document.addEventListener('change',e=>{const d=e.target.closest('.qd');if(d)setDate(d.dataset.id,d.dataset.k,d.value)});
+const thisMonth=()=>todayStr().slice(0,8)+'01';
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lido]'),n=e.target.closest('[data-naolido]');if(a)setDate(a.dataset.lido,'fim',thisMonth());if(n)setDate(n.dataset.naolido,'fim','')});
+document.addEventListener('change',e=>{const d=e.target.closest('.qm');if(d&&/^\d{4}-\d{2}$/.test(d.value))setDate(d.dataset.id,'fim',d.value+'-01')});
 
 function setPick(src){if(src){$('pickImg').src=src;$('pickImg').hidden=false;$('pickTxt').hidden=true}else{$('pickImg').hidden=true;$('pickImg').removeAttribute('src');$('pickTxt').hidden=false}}
 function openForm(b){
   $('form').reset();editing=b?.id||null;pending=null;pendingId=b?.coverId||null;pendingUrl=b?.coverUrl||null;$('hint').textContent='';$('results').innerHTML='';
   $('fT').textContent=b?'Editar livro':'Adicionar livro';$('btnSave').textContent=b?'Salvar alterações':'Salvar na estante';
-  if(b){$('fTitulo').value=b.titulo||'';$('fAutor').value=b.autor||'';$('fIni').value=b.inicio||'';$('fFim').value=b.fim||'';$('fResumo').value=b.resumo||''}
+  if(b){$('fTitulo').value=b.titulo||'';$('fAutor').value=b.autor||'';$('fLido').checked=!!b.fim;$('fMes').value=b.fim?b.fim.slice(0,7):'';$('fMes').disabled=!b.fim;$('fResumo').value=b.resumo||''}
   setPick(b?coverSrc(b):'');
   $('dForm').showModal();
 }
@@ -452,6 +453,7 @@ async function shrink(f,max=600){
   }finally{URL.revokeObjectURL(u)}
 }
 
+$('fLido').addEventListener('change',()=>{$('fMes').disabled=!$('fLido').checked;if($('fLido').checked&&!$('fMes').value)$('fMes').value=thisMonth().slice(0,7)});
 /* busca de livros na Open Library */
 let found=[];
 $('btnBuscar').hidden=false;
@@ -493,7 +495,7 @@ $('form').addEventListener('submit',async e=>{
     else if(pendingUrl){const got=await grabCover(pendingUrl);if(got){coverId=got}else{coverId=null;coverUrl=pendingUrl}}
     const prev=editing?books.find(b=>b.id===editing):null;
     const id=editing||uidGen('b');
-    const rec={id,leitor:prev?.leitor||cur,titulo,autor:$('fAutor').value.trim(),inicio:$('fIni').value,fim:$('fFim').value,resumo:$('fResumo').value.trim(),coverId:coverId||null,coverUrl:coverUrl||null,atualizado:Date.now()};
+    const rec={id,leitor:prev?.leitor||cur,titulo,autor:$('fAutor').value.trim(),inicio:'',fim:$('fLido').checked?(/^\d{4}-\d{2}$/.test($('fMes').value)?$('fMes').value:thisMonth().slice(0,7))+'-01':'',resumo:$('fResumo').value.trim(),coverId:coverId||null,coverUrl:coverUrl||null,atualizado:Date.now()};
     await put('books',rec);
     const i=books.findIndex(b=>b.id===id);if(i>=0)books[i]=rec;else books.push(rec);
     $('form').reset();$('dForm').close();render();
