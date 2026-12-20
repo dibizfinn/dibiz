@@ -511,7 +511,8 @@ function openQuem(){
       <label class="lbl" for="qNome">Seu nome</label><input id="qNome" value="${esc(l.nome)}" maxlength="40">
       <button class="btn" id="qFoto">${okImg(l.foto)?'Trocar foto':'Pôr minha foto'}</button></div></div>
     <p class="hint" id="qMsg2" aria-live="polite"></p>
-    <button class="btn" id="qSair" style="margin-top:14px">Não sou ${esc(lName(l))} (trocar)</button>`
+    <button class="btn" id="qSair" style="margin-top:14px">Não sou ${esc(lName(l))} (trocar)</button>
+    <button class="btn del" id="qApagar" style="margin-top:10px">Apagar meu nome do clube</button>`
   :`<p class="lead2">Toque no seu nome:</p>
     ${leitoras.length?`<div class="rList">${[...leitoras].sort((a,b)=>lName(a).localeCompare(lName(b))).map(x=>`<button class="rItem" data-sou="${esc(x.id)}">${face(x)}<span class="meT"><b>${esc(lName(x))}</b></span></button>`).join('')}</div>`:'<p class="hint">Ainda não tem ninguém. Seja a primeira!</p>'}
     <div class="rEdit"><h3>Sou nova no clube</h3>
@@ -530,6 +531,14 @@ $('dQuem').addEventListener('click',async e=>{
     return;
   }
   if(e.target.closest('#qFoto')){$('meFile').click();return}
+  const ap=e.target.closest('#qApagar');
+  if(ap){
+    if(!ap.classList.contains('sure')){ap.classList.add('sure');ap.textContent='Toque de novo: apaga seu nome e suas leituras';return}
+    const id=eu;
+    try{for(const r of leituras.filter(r=>r.leitora===id))await deleteDoc(doc(db,'leituras',r.id));await deleteDoc(doc(db,'leitoras',id));setEu(null);render();openQuem()}
+    catch{ap.textContent='Não consegui apagar. Tente de novo.'}
+    return;
+  }
   if(e.target.closest('#qSair')){setEu(null);render();openQuem()}
 });
 let nomeT=null;
