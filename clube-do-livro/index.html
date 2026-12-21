@@ -710,7 +710,7 @@ async function buscaWiki(t,autor=''){
     if(!r.ok)return[];const j=await r.json();
     return Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index)
       .filter(p=>/\b(livro|romance|obra liter|novela|conto|poesia|cr[oô]nica)/i.test((p.description||'')+' '+(p.extract||'').slice(0,160)))
-      .filter(p=>!/^(escritor|escritora|editora|pr[eé]mio|bibliografia|lista)/i.test(p.description||'')&&!/^Lista /.test(p.title))
+      .filter(p=>!/^(escritor|escritora|editora|pr[eé]mio|bibliografia|lista)/i.test(p.description||'')&&!/^Lista |pr[eéê]mio|festival|feira |bienal|academia|editora|filme|telenovela|série/i.test(p.title)&&!/^(pr[eéê]mio|evento|filme|série|telenovela)/i.test(p.description||'')&&!/^(O|A)\s+\S*\s*(pr[eéê]mio|evento)/i.test(p.extract||''))
       .map(p=>{
         const d=p.description||'',ex=p.extract||'';
         let au=(d.match(/(?:escrit[oa]|de autoria d[eao]|romance d[eao]|livro d[eao]|obra d[eao])\s+(?:pel[oa]\s+)?(?:\w+\s+)?([A-ZÀ-Ú][\wÀ-ú'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú'-]+)*)/)||ex.match(/(?:escrit[oa]|de autoria)\s+(?:pel[oa]\s+)?(?:\w+\s+){0,3}?([A-ZÀ-Ú][\wÀ-ú'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú'-]+)+)/)||[])[1]||'';
