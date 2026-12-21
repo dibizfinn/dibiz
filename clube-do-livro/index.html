@@ -175,6 +175,8 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .done svg{flex:none;display:inline-block}
 .done.lendo{color:#7a4a12;background:#fbecd4}
 .lendoBox{display:flex;align-items:center;gap:8px;background:#fbecd4;color:#7a4a12;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;margin:0 0 10px;width:fit-content}
+.done.vt{color:#5b3a6e;background:#efe4f4}
+.votarAviso{display:inline-block;background:#fff4e0;color:#8a4b00;border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px;margin:0 0 6px}
 .done.ph{visibility:hidden;min-height:20px;padding:0}
 .row{align-items:flex-start!important}
 .quick .done.big{display:inline-flex;flex-direction:row;justify-self:start}
@@ -459,6 +461,7 @@ const cover=(b,tag='div',attrs='')=>`<${tag} class="bk" ${attrs}>${okImg(b.capa)
 const facesRow=b=>{const rs=leitorasDe(b.id);if(!rs.length)return'<span class="faces"></span>';const show=rs.slice(0,4);return`<span class="faces" aria-label="Lido por ${rs.length}">${show.map(r=>face(r.l,'fc')).join('')}${rs.length>4?`<span class="fc more">+${rs.length-4}</span>`:''}</span>`};
 const doneTag=b=>{const r=minhaLeitura(b.id);if(!r)return estouLendo(b.id)?`<span class="done lendo">${BOOK} lendo</span>`:'<span class="done ph" aria-hidden="true"></span>';const[y,m]=r.mes.split('-');return`<span class="done">${CHECK} ${MES3[+m-1]}/${y.slice(2)}</span>`};
 const lendoSlot=b=>{const ls=lendoDe(b.id);return`<div class="slot">${cover(b,'button',`type="button" data-open="${esc(b.id)}" aria-label="${esc(b.titulo)}"`)}<span class="done lendo">${BOOK} ${ls.length} lendo</span><span class="faces" aria-label="Lendo: ${ls.length}">${ls.slice(0,4).map(r=>face(r.l,'fc')).join('')}${ls.length>4?`<span class="fc more">+${ls.length-4}</span>`:''}</span></div>`};
+const voteSlot=b=>{const vs=votosDe(b.id),n=vs.length;return`<div class="slot">${cover(b,'button',`type="button" data-open="${esc(b.id)}" aria-label="${esc(b.titulo)}"`)}<span class="done vt">${n} de ${precisa()} ${precisa()===1?'voto':'votos'}</span><span class="faces" aria-label="Votos: ${n}">${vs.slice(0,4).map(v=>face(leitoras.find(l=>l.id===v.leitora),'fc')).join('')}${n>4?`<span class="fc more">+${n-4}</span>`:''}</span></div>`};
 const slot=b=>`<div class="slot">${cover(b,'button',`type="button" data-open="${esc(b.id)}" aria-label="${esc(b.titulo)}"`)}${doneTag(b)}${facesRow(b)}</div>`;
 const shelf=(title,sub,list,extra='')=>`<section class="shelfSec"><div class="shelfHd"><h2>${esc(title)}</h2><span>${esc(sub)}</span></div>${extra}
   <div class="shelf"><div class="row">${list.map(slot).join('')}</div><div class="ledge"></div></div></section>`;
@@ -490,9 +493,12 @@ function render(){
   let html='';
   const emLeitura=todosLivros().filter(b=>lendoDe(b.id).length&&f(b)).sort((a,b)=>lendoDe(b.id).length-lendoDe(a.id).length);
   if(emLeitura.length)html+=shelf('Em leitura',`${emLeitura.length} ${emLeitura.length===1?'livro':'livros'}`,[],`<p class="shelfNote">O que as leitoras estão lendo agora.</p>`).replace('<div class="row"></div>',`<div class="row">${emLeitura.map(lendoSlot).join('')}</div>`);
+  const sgS=sg.filter(f).map(b=>({b,n:votosDe(b.id).length})).sort((a,b)=>b.n-a.n).map(x=>x.b);
+  if(sgS.length){const jaVotei=!!(eu&&votos.some(v=>v.leitora===eu&&sg.some(b=>b.id===v.livro)));
+    html+=shelf('Sugestão para votar',`${sgS.length} ${sgS.length===1?'livro':'livros'}`,[],`<p class="shelfNote">${eu&&!jaVotei?'<span class="votarAviso">Você ainda não votou! Toque na capa do livro que quer ler e depois em Votar.</span><br>':''}Toque na capa para ver o resumo e votar. Com ${precisa()} ${precisa()===1?'voto':'votos'} o livro vai para a estante do clube.</p>`).replace('<div class="row"></div>',`<div class="row">${sgS.map(voteSlot).join('')}<button class="emptySlot" data-add="sug">+ Sugerir um livro</button></div>`)}
   if(pad.length)html+=shelf('Livros do clube',`${pad.length} livros`,pad).replace(/<\/div><div class="ledge">/,`<button class="emptySlot" data-add="estante">+ Pôr um livro que já lemos</button></div><div class="ledge">`);
-  if(!q)html+=`<section class="shelfSec"><button class="sugLink" data-goto="sug"><span>${sg.length?`<b>${sg.length} ${sg.length===1?'livro sugerido':'livros sugeridos'}</b> esperando votos`:'Quer sugerir um livro para o clube?'}</span><b>Ver sugestões e votar ›</b></button></section>`;
-  if(q&&!pad.length)html='<div class="empty">Nenhum livro com esse nome na estante. Veja em <b>Sugestões</b>.</div>';
+  if(!q&&!sgS.length)html+=`<section class="shelfSec"><button class="sugLink" data-goto="sug"><span>${sg.length?`<b>${sg.length} ${sg.length===1?'livro sugerido':'livros sugeridos'}</b> esperando votos`:'Quer sugerir um livro para o clube?'}</span><b>Ver sugestões e votar ›</b></button></section>`;
+  if(q&&!pad.length&&!sgS.length&&!emLeitura.length)html='<div class="empty">Nenhum livro com esse nome na estante. Veja em <b>Sugestões</b>.</div>';
   $('view').innerHTML=html;
 }
 function renderSug(){
