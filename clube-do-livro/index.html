@@ -707,7 +707,7 @@ async function buscaWiki(t,autor=''){
       .filter(p=>!/^(escritor|escritora|editora|pr[eé]mio|bibliografia|lista)/i.test(p.description||'')&&!/^Lista /.test(p.title))
       .map(p=>{
         const d=p.description||'',ex=p.extract||'';
-        let au=(d.match(/(?:escrit[oa]|de autoria d[eao]|romance d[eao]|livro d[eao]|obra d[eao])\s+(?:pel[oa]\s+)?(?:\w+\s+)?([A-ZÀ-Ú][\wÀ-ú.'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú.'-]+)*)/)||ex.match(/(?:escrit[oa]|de autoria)\s+(?:pel[oa]\s+)?(?:\w+\s+){0,3}?([A-ZÀ-Ú][\wÀ-ú.'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú.'-]+)+)/)||[])[1]||'';
+        let au=(d.match(/(?:escrit[oa]|de autoria d[eao]|romance d[eao]|livro d[eao]|obra d[eao])\s+(?:pel[oa]\s+)?(?:\w+\s+)?([A-ZÀ-Ú][\wÀ-ú'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú'-]+)*)/)||ex.match(/(?:escrit[oa]|de autoria)\s+(?:pel[oa]\s+)?(?:\w+\s+){0,3}?([A-ZÀ-Ú][\wÀ-ú'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú'-]+)+)/)||[])[1]||'';
         const img=p.thumbnail?.source?.split('?')[0]||'';
         return{titulo:p.title.replace(/\s*\((livro|romance)[^)]*\)$/i,''),autor:au,ano:(d.match(/\b(1[5-9]\d\d|20\d\d)\b/)||ex.match(/\b(1[5-9]\d\d|20\d\d)\b/)||[])[1]||'',capa:img,thumb:img,resumo:curto(ex),wiki:true};
       });
