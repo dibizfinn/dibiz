@@ -317,6 +317,7 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .opt:has(input:checked){box-shadow:inset 0 0 0 2px var(--acc);background:var(--pill)}
 .opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc);flex:none}
 .opt b{display:block;font-size:16px}.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.amz{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:#fff4e0;color:#8a4b00;font-weight:600;font-size:15px;text-decoration:none;box-shadow:inset 0 0 0 1px #f0c98a}
 .bak{display:grid;gap:12px}
 .bak p{margin:0;color:var(--mut);font-size:15px}
 </style>
@@ -355,7 +356,7 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
     <ol class="steps">
       <li><span class="num">1</span><div><b>Escolha o seu nome</b><p>Na primeira vez, o app pergunta <em>Quem é você?</em>. Toque no seu nome, ou escreva o seu nome em <em>Sou nova no clube</em>. Depois, toque no bonequinho para pôr a sua foto.</p></div></li>
       <li><span class="num">2</span><div><b>Os livros do clube já estão lá</b><p>Embaixo de cada capa aparecem as fotinhas de quem já leu.</p></div></li>
-      <li><span class="num">3</span><div><b>Já leu um livro?</b><p>Toque na capa e depois em <em>Já li este livro</em>. A sua fotinha aparece embaixo do livro para todas verem. Se leu em outro mês, é só trocar o mês.</p></div></li>
+      <li><span class="num">3</span><div><b>Já leu um livro?</b><p>Toque na capa e depois em <em>Já li este livro</em>. Ali também tem o botão <em>Ver preço na Amazon</em>, para quem quiser comprar. A sua fotinha aparece embaixo do livro para todas verem. Se leu em outro mês, é só trocar o mês.</p></div></li>
       <li><span class="num">4</span><div><b>Adicione um livro</b><p>Toque em <em>+ Livro</em>, escreva o nome do livro e toque em <em>Buscar</em>. Escolha o livro na lista: a capa e o resumo vêm sozinhos. Depois escolha: <em>Sugestão para votar</em>, ou <em>Direto na estante</em> se o clube já leu esse livro.</p></div></li>
       <li><span class="num">5</span><div><b>Vote no próximo livro</b><p>Em <em>Sugestões</em>, toque em <em>Votar</em> no livro que você quer ler. Cada uma tem 1 voto e pode trocar quando quiser.</p><p>O livro é <b>aprovado quando a maioria das leitoras vota nele</b>. <b>Se passar</b>, ele vai sozinho para a estante do clube. <b>Se não passar</b>, ele continua nas Sugestões.</p></div></li>
       <li><span class="num">6</span><div><b>Veja as amigas</b><p>Em <em>Leitoras</em>, toque numa amiga para ver o que ela já leu. Em <em>Ranking</em>, veja quem leu mais.</p></div></li>
@@ -432,6 +433,8 @@ let leitoras=[],livros=[],leituras=[],votos=[],view='shelves',editing=null,pendi
 let ready={l:false,b:false,r:false,v:false},detState=null;
 let eu=null;try{eu=localStorage.getItem('violette_eu')}catch{}
 const precisa=()=>Math.floor(leitoras.length/2)+1;
+const amazon=b=>'https://www.amazon.com.br/s?'+new URLSearchParams({k:`${b.titulo} ${b.autor||''}`.trim(),i:'stripbooks'});
+const AMZ=b=>`<a class="amz" href="${esc(amazon(b))}" target="_blank" rel="noopener">Ver preço na Amazon ›</a>`;
 const naEstante=b=>b.padrao||b.status==='estante';
 const sugestoes=()=>livros.filter(b=>b.status!=='estante');
 const votosDe=id=>votos.filter(v=>v.livro===id&&leitoras.some(l=>l.id===v.leitora));
@@ -494,6 +497,7 @@ function renderSug(){
       <h3>${esc(b.titulo)}</h3><p class="au">${esc(b.autor)}</p>
       ${b.resumo?`<p class="rs2">${esc(b.resumo)}</p>`:''}
       ${ind?`<p class="by">${face(ind,'fc')} Sugerido por ${esc(lName(ind))}</p>`:''}
+      <p style="margin:0 0 8px">${AMZ(b)}</p>
       <div class="vrow"><span class="vcount">${n}<small>de ${precisa()} ${precisa()===1?'voto':'votos'}</small></span>
         <span class="vfaces">${x.vs.slice(0,6).map(v=>face(leitoras.find(l=>l.id===v.leitora),'fc')).join('')}</span>
         <button class="vbtn${on?' on':''}" data-votar="${esc(b.id)}">${on?CHECK+' Seu voto':'Votar'}</button></div>
@@ -569,6 +573,7 @@ function openDet(id){
     <p class="hint" id="qMsg" aria-live="polite"></p></div>
   </div></div>
   ${b.resumo?`<p class="sum">${esc(b.resumo)}</p>`:'<p class="sum" style="color:var(--mut)">Sem resumo.</p>'}
+  <p style="margin:0 0 14px">${AMZ(b)}</p>
   <h3 class="mh">Quem já leu</h3>
   ${rs.length?`<div class="whoList">${rs.map(r=>`<button class="who" data-leitora="${esc(r.l.id)}">${face(r.l,'fc big')}<span><b>${esc(lName(r.l))}</b><small>${esc(mesLongo(r.mes))}</small></span></button>`).join('')}</div>`:'<p class="hint">Ninguém marcou ainda. Seja a primeira!</p>'}
   ${!b.padrao&&b.indicadoPor===eu?`<div class="acts"><button class="btn" data-edit="${esc(b.id)}">Editar</button><button class="btn del" data-del="${esc(b.id)}">Remover livro</button></div>`:''}`;
