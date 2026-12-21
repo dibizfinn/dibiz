@@ -317,6 +317,8 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .dest legend{font-weight:600;font-size:14px;margin-bottom:6px;color:var(--mut)}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .opt:has(input:checked){box-shadow:inset 0 0 0 2px var(--acc);background:var(--pill)}
+.f .opt{display:flex;margin:0;font-size:inherit;color:var(--ink)}
+.f .opt input{min-height:0;padding:0;border:0}
 .opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc);flex:none}
 .opt b{display:block;font-size:16px}.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
 .amz{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:#fff4e0;color:#8a4b00;font-weight:600;font-size:15px;text-decoration:none;box-shadow:inset 0 0 0 1px #f0c98a}
@@ -696,6 +698,21 @@ async function olQuery(params){
     if(!r.ok)return[];const j=await r.json();return j.docs||[];
   }catch{return[]}
 }
+async function buscaWiki(t,autor=''){
+  try{
+    const r=await fetch('https://pt.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',generator:'search',gsrsearch:(t+' '+autor).trim(),gsrlimit:'8',prop:'pageimages|extracts|description',exintro:'1',explaintext:'1',exsentences:'5',exlimit:'max',piprop:'thumbnail',pithumbsize:'400',format:'json',origin:'*'}));
+    if(!r.ok)return[];const j=await r.json();
+    return Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index)
+      .filter(p=>/\b(livro|romance|obra liter|novela|conto|poesia|cr[oô]nica)/i.test((p.description||'')+' '+(p.extract||'').slice(0,160)))
+      .filter(p=>!/^(escritor|escritora|editora|pr[eé]mio|bibliografia|lista)/i.test(p.description||'')&&!/^Lista /.test(p.title))
+      .map(p=>{
+        const d=p.description||'',ex=p.extract||'';
+        let au=(d.match(/(?:escrit[oa]|de autoria d[eao]|romance d[eao]|livro d[eao]|obra d[eao])\s+(?:pel[oa]\s+)?(?:\w+\s+)?([A-ZÀ-Ú][\wÀ-ú.'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú.'-]+)*)/)||ex.match(/(?:escrit[oa]|de autoria)\s+(?:pel[oa]\s+)?(?:\w+\s+){0,3}?([A-ZÀ-Ú][\wÀ-ú.'-]+(?:\s+(?:d[eao]s?\s+)?[A-ZÀ-Ú][\wÀ-ú.'-]+)+)/)||[])[1]||'';
+        const img=p.thumbnail?.source?.split('?')[0]||'';
+        return{titulo:p.title.replace(/\s*\((livro|romance)[^)]*\)$/i,''),autor:au,ano:(d.match(/\b(1[5-9]\d\d|20\d\d)\b/)||ex.match(/\b(1[5-9]\d\d|20\d\d)\b/)||[])[1]||'',capa:img,thumb:img,resumo:curto(ex),wiki:true};
+      });
+  }catch{return[]}
+}
 async function buscaOL(t,autor=''){
   const w=t.split(/\s+/).filter(Boolean),qs=[{q:t},{title:t}];
   if(semAcento(t)!==t)qs.push({q:semAcento(t)});
@@ -733,7 +750,12 @@ $('btnBuscar').addEventListener('click',async()=>{
   const t=$('fTitulo').value.trim();if(!t){$('fTitulo').focus();return}
   const b=$('btnBuscar');b.disabled=true;b.textContent='Buscando…';$('hint').textContent='Procurando o livro…';$('results').innerHTML='';
   try{
-    found=await buscaOL(t,$('fAutor').value.trim());
+    const au=$('fAutor').value.trim();
+    const[wk,ol]=await Promise.all([buscaWiki(t,au),buscaOL(t,au)]);
+    const tn=norm(t),seen=new Set();found=[];
+    /* primeiro o que bate com o nome; a Wikipédia já traz capa e resumo */
+    const bom=x=>tn.includes(norm(x.titulo))||norm(x.titulo).includes(tn.split(' ').slice(0,2).join(' '));
+    for(const x of[...wk.filter(bom),...ol.slice(0,3),...wk.filter(x=>!bom(x)),...ol.slice(3)]){const k=norm(x.titulo);if(seen.has(k))continue;seen.add(k);found.push(x)}
     found=found.slice(0,8);
     if(!found.length){$('hint').textContent='Não encontrei esse livro. Tente só o nome do livro, sem acento, ou escreva o nome, o autor e o resumo à mão.';return}
     $('hint').textContent='Toque no livro certo (o resumo aparece embaixo de cada um):';
