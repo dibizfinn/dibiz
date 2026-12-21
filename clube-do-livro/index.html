@@ -173,6 +173,8 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
 .done{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#2f6b3a;background:#e3efe0;border-radius:999px;padding:2px 8px 2px 6px;margin-bottom:-2px;position:relative;z-index:1;white-space:nowrap}
 .done.big{font-size:14px;padding:4px 12px 4px 9px;margin:0 0 10px;width:fit-content}
 .done svg{flex:none;display:inline-block}
+.done.lendo{color:#7a4a12;background:#fbecd4}
+.lendoBox{display:flex;align-items:center;gap:8px;background:#fbecd4;color:#7a4a12;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;margin:0 0 10px;width:fit-content}
 .done.ph{visibility:hidden;min-height:20px;padding:0}
 .row{align-items:flex-start!important}
 .quick .done.big{display:inline-flex;flex-direction:row;justify-self:start}
@@ -356,7 +358,7 @@ dialog::backdrop{background:rgb(30 20 10/.5)}
     <ol class="steps">
       <li><span class="num">1</span><div><b>Escolha o seu nome</b><p>Na primeira vez, o app pergunta <em>Quem é você?</em>. Toque no seu nome, ou escreva o seu nome em <em>Sou nova no clube</em>. Depois, toque no bonequinho para pôr a sua foto.</p></div></li>
       <li><span class="num">2</span><div><b>Os livros do clube já estão lá</b><p>Embaixo de cada capa aparecem as fotinhas de quem já leu.</p></div></li>
-      <li><span class="num">3</span><div><b>Já leu um livro?</b><p>Toque na capa e depois em <em>Já li este livro</em>. Ali também tem o botão <em>Ver preço na Amazon</em>, para quem quiser comprar. A sua fotinha aparece embaixo do livro para todas verem. Se leu em outro mês, é só trocar o mês.</p></div></li>
+      <li><span class="num">3</span><div><b>Já leu um livro?</b><p>Toque na capa e depois em <em>Já li este livro</em>. Se ainda está lendo, toque em <em>Estou lendo</em>: aparece <em>lendo</em> embaixo da capa, e quando terminar é só tocar em <em>Terminei! Já li</em>. Ali também tem o botão <em>Ver preço na Amazon</em>, para quem quiser comprar. A sua fotinha aparece embaixo do livro para todas verem. Se leu em outro mês, é só trocar o mês.</p></div></li>
       <li><span class="num">4</span><div><b>Adicione um livro</b><p>Toque em <em>+ Livro</em>, escreva o nome do livro e toque em <em>Buscar</em>. Escolha o livro na lista: a capa e o resumo vêm sozinhos. Depois escolha: <em>Sugestão para votar</em>, ou <em>Direto na estante</em> se o clube já leu esse livro.</p></div></li>
       <li><span class="num">5</span><div><b>Vote no próximo livro</b><p>Em <em>Sugestões</em>, toque em <em>Votar</em> no livro que você quer ler. Cada uma tem 1 voto e pode trocar quando quiser.</p><p>O livro é <b>aprovado quando a maioria das leitoras vota nele</b>. <b>Se passar</b>, ele vai sozinho para a estante do clube. <b>Se não passar</b>, ele continua nas Sugestões.</p></div></li>
       <li><span class="num">6</span><div><b>Veja as amigas</b><p>Em <em>Leitoras</em>, toque numa amiga para ver o que ela já leu. Em <em>Ranking</em>, veja quem leu mais.</p></div></li>
@@ -424,12 +426,14 @@ const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const uidGen=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const CHECK='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PERSON='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const LENDO='0000-00';
+const BOOK='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 const thisMonth=()=>{const n=new Date();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`};
 const mesLongo=m=>{const[y,mm]=m.split('-');return`${MES[+mm-1].toLowerCase()} de ${y}`};
 const okImg=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^covers\/t\d\d\.jpg$/.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u));
 
 /* estado compartilhado */
-let leitoras=[],livros=[],leituras=[],votos=[],view='shelves',editing=null,pendingImg=null,found=[];
+let leitoras=[],livros=[],leituras=[],lendo=[],votos=[],view='shelves',editing=null,pendingImg=null,found=[];
 let ready={l:false,b:false,r:false,v:false},detState=null;
 let eu=null;try{eu=localStorage.getItem('violette_eu')}catch{}
 const precisa=()=>Math.floor(leitoras.length/2)+1;
@@ -445,11 +449,13 @@ const lName=l=>l?.nome?.trim()||'Leitora';
 const face=(l,cls='av')=>`<span class="${cls}" title="${esc(lName(l))}">${l&&okImg(l.foto)?`<img src="${esc(l.foto)}" alt="">`:(l?`<b class="ini">${esc(lName(l).slice(0,1).toUpperCase())}</b>`:PERSON)}</span>`;
 const todosLivros=()=>[...PADRAO.map(p=>({id:'pad-'+p.k,titulo:p.titulo,autor:p.autor,resumo:p.resumo,capa:`covers/${p.k}.jpg`,padrao:true,criado:0})),...livros];
 const leitorasDe=id=>leituras.filter(r=>r.livro===id).map(r=>({...r,l:leitoras.find(x=>x.id===r.leitora)})).filter(x=>x.l).sort((a,b)=>a.mes.localeCompare(b.mes));
+const lendoDe=id=>lendo.filter(r=>r.livro===id).map(r=>({...r,l:leitoras.find(x=>x.id===r.leitora)})).filter(x=>x.l);
+const estouLendo=id=>eu?lendo.find(r=>r.livro===id&&r.leitora===eu):null;
 const minhaLeitura=id=>eu?leituras.find(r=>r.livro===id&&r.leitora===eu):null;
 
 const cover=(b,tag='div',attrs='')=>`<${tag} class="bk" ${attrs}>${okImg(b.capa)?`<img src="${esc(b.capa)}" alt="Capa de ${esc(b.titulo)}" loading="lazy">`:`<div class="gen" style="background:${pal[hash(b.titulo||'')%pal.length]}"><b>${esc(b.titulo)}</b><span>${esc(b.autor)}</span></div>`}</${tag}>`;
 const facesRow=b=>{const rs=leitorasDe(b.id);if(!rs.length)return'<span class="faces"></span>';const show=rs.slice(0,4);return`<span class="faces" aria-label="Lido por ${rs.length}">${show.map(r=>face(r.l,'fc')).join('')}${rs.length>4?`<span class="fc more">+${rs.length-4}</span>`:''}</span>`};
-const doneTag=b=>{const r=minhaLeitura(b.id);if(!r)return'<span class="done ph" aria-hidden="true"></span>';const[y,m]=r.mes.split('-');return`<span class="done">${CHECK} ${MES3[+m-1]}/${y.slice(2)}</span>`};
+const doneTag=b=>{const r=minhaLeitura(b.id);if(!r)return estouLendo(b.id)?`<span class="done lendo">${BOOK} lendo</span>`:'<span class="done ph" aria-hidden="true"></span>';const[y,m]=r.mes.split('-');return`<span class="done">${CHECK} ${MES3[+m-1]}/${y.slice(2)}</span>`};
 const slot=b=>`<div class="slot">${cover(b,'button',`type="button" data-open="${esc(b.id)}" aria-label="${esc(b.titulo)}"`)}${doneTag(b)}${facesRow(b)}</div>`;
 const shelf=(title,sub,list,extra='')=>`<section class="shelfSec"><div class="shelfHd"><h2>${esc(title)}</h2><span>${esc(sub)}</span></div>${extra}
   <div class="shelf"><div class="row">${list.map(slot).join('')}</div><div class="ledge"></div></div></section>`;
@@ -541,6 +547,7 @@ function openLeitora(id){
   $('detBody').innerHTML=`<div class="dHead"><h2>Estante de ${esc(lName(l))}</h2><button class="x" data-close="dDet" aria-label="Fechar">×</button></div>
   <div class="lhead">${face(l,'av big')}<div><b>${esc(lName(l))}</b><span>${rs.length} ${rs.length===1?'livro lido':'livros lidos'}${ind.length?` · ${ind.length} ${ind.length===1?'sugestão':'sugestões'}`:''}</span></div></div>
   ${rs.length?Object.keys(groups).sort().reverse().map(m=>`<h3 class="mh">Lidos em ${esc(mesLongo(m))}</h3><div class="mini">${groups[m].map(r=>{const b=all.find(x=>x.id===r.livro);return b?`<button class="miniBk" data-open="${esc(b.id)}">${cover(b)}<span>${esc(b.titulo)}</span></button>`:''}).join('')}</div>`).join(''):'<p class="sum" style="color:var(--mut)">Ainda não marcou nenhum livro como lido.</p>'}
+  ${(()=>{const ll=lendo.filter(r=>r.leitora===id).map(r=>all.find(x=>x.id===r.livro)).filter(Boolean);return ll.length?`<h3 class="mh">Lendo agora</h3><div class="mini">${ll.map(b=>`<button class="miniBk" data-open="${esc(b.id)}">${cover(b)}<span>${esc(b.titulo)}</span></button>`).join('')}</div>`:''})()}
   ${ind.length?`<h3 class="mh">Sugeriu</h3><div class="mini">${ind.map(b=>`<button class="miniBk" data-open="${esc(b.id)}">${cover(b)}<span>${esc(b.titulo)}</span></button>`).join('')}</div>`:''}`;
   if(!$('dDet').open)$('dDet').showModal();
 }
@@ -566,7 +573,11 @@ function openDet(id){
 
   <div class="quick">
     ${!eu?`<button class="btn pri bigBtn" data-quem>Escolher meu nome para marcar</button>`
-    :!mine?`<button class="btn pri bigBtn" data-lido="${esc(b.id)}">${CHECK} Já li este livro</button>`
+    :!mine&&estouLendo(b.id)?`<span class="lendoBox">${BOOK} Você está lendo este livro</span>
+      <button class="btn pri bigBtn" data-lido="${esc(b.id)}">${CHECK} Terminei! Já li</button>
+      <button class="btn" data-naolido="${esc(b.id)}">Parei de ler</button>`
+    :!mine?`<button class="btn pri bigBtn" data-lido="${esc(b.id)}">${CHECK} Já li este livro</button>
+      <button class="btn bigBtn" data-lendo="${esc(b.id)}">${BOOK} Estou lendo</button>`
     :`<span class="done big">${CHECK} Você leu em ${esc(mesLongo(mine.mes))}</span>
       <label>Trocar o mês<input type="month" class="qm" data-id="${esc(b.id)}" value="${esc(mine.mes)}"></label>
       <button class="btn" data-naolido="${esc(b.id)}">Ainda não li (desmarcar)</button>`}
@@ -574,6 +585,7 @@ function openDet(id){
   </div></div>
   ${b.resumo?`<p class="sum">${esc(b.resumo)}</p>`:'<p class="sum" style="color:var(--mut)">Sem resumo.</p>'}
   <p style="margin:0 0 14px">${AMZ(b)}</p>
+  ${(()=>{const ls=lendoDe(b.id);return ls.length?`<h3 class="mh">Lendo agora</h3><div class="whoList">${ls.map(r=>`<button class="who" data-leitora="${esc(r.l.id)}">${face(r.l,'fc big')}<span><b>${esc(lName(r.l))}</b><small>está lendo</small></span></button>`).join('')}</div>`:''})()}
   <h3 class="mh">Quem já leu</h3>
   ${rs.length?`<div class="whoList">${rs.map(r=>`<button class="who" data-leitora="${esc(r.l.id)}">${face(r.l,'fc big')}<span><b>${esc(lName(r.l))}</b><small>${esc(mesLongo(r.mes))}</small></span></button>`).join('')}</div>`:'<p class="hint">Ninguém marcou ainda. Seja a primeira!</p>'}
   ${!b.padrao&&b.indicadoPor===eu?`<div class="acts"><button class="btn" data-edit="${esc(b.id)}">Editar</button><button class="btn del" data-del="${esc(b.id)}">Remover livro</button></div>`:''}`;
@@ -630,7 +642,7 @@ $('dQuem').addEventListener('click',async e=>{
   if(ap){
     if(!ap.classList.contains('sure')){ap.classList.add('sure');ap.textContent='Toque de novo: apaga seu nome e suas leituras';return}
     const id=eu;
-    try{for(const r of leituras.filter(r=>r.leitora===id))await deleteDoc(doc(db,'leituras',r.id));if(votos.some(v=>v.id===id))await deleteDoc(doc(db,'votos',id));await deleteDoc(doc(db,'leitoras',id));setEu(null);render();openQuem()}
+    try{for(const r of [...leituras,...lendo].filter(r=>r.leitora===id))await deleteDoc(doc(db,'leituras',r.id));if(votos.some(v=>v.id===id))await deleteDoc(doc(db,'votos',id));await deleteDoc(doc(db,'leitoras',id));setEu(null);render();openQuem()}
     catch{ap.textContent='Não consegui apagar. Tente de novo.'}
     return;
   }
@@ -751,6 +763,7 @@ document.addEventListener('click',e=>{
   if(lt){openLeitora(lt.dataset.leitora);return}
   if(cl)$(cl.dataset.close).close();
   if(a)marcar(a.dataset.lido,thisMonth());
+  const le=e.target.closest('[data-lendo]');if(le)marcar(le.dataset.lendo,LENDO);
   if(n)marcar(n.dataset.naolido,'');
   if(qm){$('dDet').close();openQuem()}
   if(ad)openForm(null,ad.dataset.add);
@@ -758,7 +771,7 @@ document.addEventListener('click',e=>{
   if(dl){
     if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='Toque de novo para remover';return}
     const id=dl.dataset.del;
-    deleteDoc(doc(db,'livros',id)).then(async()=>{for(const r of leituras.filter(r=>r.livro===id))await deleteDoc(doc(db,'leituras',r.id)).catch(()=>{});for(const v of votos.filter(v=>v.livro===id))await deleteDoc(doc(db,'votos',v.id)).catch(()=>{});$('dDet').close()}).catch(()=>{dl.textContent='Não consegui remover'});
+    deleteDoc(doc(db,'livros',id)).then(async()=>{for(const r of [...leituras,...lendo].filter(r=>r.livro===id))await deleteDoc(doc(db,'leituras',r.id)).catch(()=>{});for(const v of votos.filter(v=>v.livro===id))await deleteDoc(doc(db,'votos',v.id)).catch(()=>{});$('dDet').close()}).catch(()=>{dl.textContent='Não consegui remover'});
   }
 });
 document.addEventListener('change',e=>{const d=e.target.closest('.qm');if(d&&/^\d{4}-\d{2}$/.test(d.value))marcar(d.dataset.id,d.value)});
@@ -794,7 +807,7 @@ const live=(name,key,set)=>onSnapshot(collection(db,name),s=>{set(s.docs.map(d=>
 live('leitoras','l',v=>{leitoras=v});
 live('livros','b',v=>{livros=v});
 live('votos','v',v=>{votos=v.filter(x=>typeof x.livro==='string')});
-live('leituras','r',v=>{leituras=v.filter(r=>typeof r.mes==='string')});
+live('leituras','r',v=>{leituras=v.filter(r=>typeof r.mes==='string'&&r.mes!==LENDO);lendo=v.filter(r=>r.mes===LENDO)});
 try{if(!localStorage.getItem('violette_wel')){localStorage.setItem('violette_wel','1');setTimeout(()=>{if(!document.querySelector('dialog[open]'))$('dWel').showModal()},400)}else if(!eu)setTimeout(()=>{if(!document.querySelector('dialog[open]'))openQuem()},600)}catch{}
 render();
 </script>
