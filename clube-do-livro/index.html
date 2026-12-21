@@ -689,10 +689,37 @@ async function buscaGoogle(t){
   return(j.items||[]).map(it=>{const v=it.volumeInfo||{},img=(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','');
     return{titulo:v.title+(v.subtitle&&v.title.length<40?'':''),autor:autores(v.authors),ano:(v.publishedDate||'').slice(0,4),capa:img?img.replace('zoom=1','zoom=2'):'',thumb:img,resumo:curto(v.description)}}).filter(x=>x.titulo);
 }
-async function buscaOL(t){
-  const r=await fetch('https://openlibrary.org/search.json?'+new URLSearchParams({q:t,fields:'key,title,author_name,cover_i,first_publish_year',limit:'8'}));
-  const j=await r.json();
-  return(j.docs||[]).filter(d=>d.title).map(d=>({titulo:d.title,autor:autores(d.author_name),ano:d.first_publish_year||'',capa:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:'',thumb:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg`:'',resumo:'',olKey:d.key}));
+const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+async function olQuery(params){
+  try{
+    const r=await fetch('https://openlibrary.org/search.json?'+new URLSearchParams({...params,fields:'key,title,author_name,cover_i,first_publish_year,language',limit:'10'}));
+    if(!r.ok)return[];const j=await r.json();return j.docs||[];
+  }catch{return[]}
+}
+async function buscaOL(t,autor=''){
+  const w=t.split(/\s+/).filter(Boolean),qs=[{q:t},{title:t}];
+  if(semAcento(t)!==t)qs.push({q:semAcento(t)});
+  if(autor)qs.push({title:t,author:autor},{q:t+' '+autor});
+  /* nome do livro + nome da autora juntos: tenta separar nos dois sentidos */
+  for(let k=1;k<=Math.min(3,w.length-1);k++){
+    qs.push({title:w.slice(0,w.length-k).join(' '),author:w.slice(w.length-k).join(' ')});
+    qs.push({author:w.slice(0,k).join(' '),title:w.slice(k).join(' ')});
+  }
+  const res=await Promise.all(qs.map(olQuery));
+  const alvo=norm(t+' '+autor).split(/\s+/).filter(x=>x.length>2);
+  const vistos=new Map();
+  res.flat().forEach((d,i)=>{
+    if(!d.title)return;
+    const k=norm(d.title)+'|'+norm((d.author_name||[])[0]||'');
+    const txt=norm(d.title+' '+(d.author_name||[]).join(' '));
+    let sc=alvo.filter(x=>txt.includes(x)).length*3;
+    if(Number.isInteger(d.cover_i))sc+=2;
+    if((d.language||[]).includes('por'))sc+=2;
+    if(norm(d.title)===norm(t))sc+=4;
+    const ant=vistos.get(k);
+    if(!ant||sc>ant.sc||(sc===ant.sc&&!Number.isInteger(ant.d.cover_i)&&Number.isInteger(d.cover_i)))vistos.set(k,{d,sc});
+  });
+  return[...vistos.values()].sort((a,b)=>b.sc-a.sc).map(({d})=>({titulo:d.title,autor:autores(d.author_name),ano:d.first_publish_year||'',capa:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:'',thumb:Number.isInteger(d.cover_i)?`https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg`:'',resumo:'',olKey:d.key}));
 }
 async function resumoWiki(titulo){
   try{const r=await fetch('https://pt.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titulo.replace(/ /g,'_')));if(!r.ok)return'';const j=await r.json();
@@ -706,10 +733,9 @@ $('btnBuscar').addEventListener('click',async()=>{
   const t=$('fTitulo').value.trim();if(!t){$('fTitulo').focus();return}
   const b=$('btnBuscar');b.disabled=true;b.textContent='Buscando…';$('hint').textContent='Procurando o livro…';$('results').innerHTML='';
   try{
-    try{found=await buscaGoogle(t)}catch{found=[]}
-    if(!found.length)found=await buscaOL(t);
-    found=found.slice(0,6);
-    if(!found.length){$('hint').textContent='Não encontrei esse livro. Escreva o nome, o autor e o resumo à mão.';return}
+    found=await buscaOL(t,$('fAutor').value.trim());
+    found=found.slice(0,8);
+    if(!found.length){$('hint').textContent='Não encontrei esse livro. Tente só o nome do livro, sem acento, ou escreva o nome, o autor e o resumo à mão.';return}
     $('hint').textContent='Toque no livro certo (o resumo aparece embaixo de cada um):';
     $('results').innerHTML=found.map((d,i)=>`<button type="button" class="res" data-res="${i}"><span class="th">${okImg(d.thumb)?`<img src="${esc(d.thumb)}" alt="" loading="lazy">`:''}</span><span><b>${esc(d.titulo)}</b><span>${esc(d.autor)}${d.ano?' · '+esc(d.ano):''}</span><span class="rs${d.resumo?'':' wait'}" data-rs="${i}">${d.resumo?esc(d.resumo):'Buscando o resumo…'}</span></span></button>`).join('');
     const lista=found,cache={};
