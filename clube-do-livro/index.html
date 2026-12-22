@@ -482,6 +482,7 @@ function render(){
   if(!(ready.l&&ready.b&&ready.r&&ready.v)){return}
   refreshOpen();
   conferirMaioria();
+  setTimeout(completarSalvos,1500);
   $('status').hidden=true;
   if(view==='rank')return renderRank();
   if(view==='leitoras')return renderLeitoras();
@@ -544,6 +545,23 @@ async function conferirMaioria(){
   finally{aprovando=false}
 }
 function aviso(t){let a=$('aviso');if(!a){a=document.createElement('div');a.id='aviso';a.className='aviso';document.body.append(a)}a.textContent=t;a.hidden=false;clearTimeout(a._t);a._t=setTimeout(()=>a.hidden=true,6000)}
+/* livros salvos sem capa ou sem resumo: o app busca sozinho e guarda */
+const tentados=new Set();let completando=false;
+async function completarSalvos(){
+  if(completando)return;completando=true;
+  try{
+    for(const b of livros){
+      if(tentados.has(b.id)||(okImg(b.capa)&&b.resumo))continue;
+      tentados.add(b.id);
+      const d=await completar({titulo:b.titulo,autor:b.autor||'',capa:okImg(b.capa)?b.capa:'',resumo:b.resumo||''});
+      const capa=!okImg(b.capa)&&okImg(d.capa)?d.capa:null,resumo=!b.resumo&&d.resumo?d.resumo.slice(0,4000):null;
+      if(!capa&&!resumo)continue;
+      const atual=livros.find(x=>x.id===b.id);if(!atual)continue;
+      const {id:_,...dados}=atual;
+      await setDoc(doc(db,'livros',b.id),{...dados,...(capa?{capa}:{}),...(resumo?{resumo}:{})}).catch(()=>{});
+    }
+  }finally{completando=false}
+}
 function renderLeitoras(){
   const rows=leitoras.map(l=>({l,rs:leituras.filter(r=>r.leitora===l.id)})).sort((a,b)=>lName(a.l).localeCompare(lName(b.l)));
   $('view').innerHTML=`<section class="shelfSec"><div class="shelfHd"><h2>Leitoras do clube</h2><span>${leitoras.length} ${leitoras.length===1?'leitora':'leitoras'}</span></div>
