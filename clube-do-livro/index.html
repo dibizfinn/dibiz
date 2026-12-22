@@ -691,11 +691,29 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().tr
 const autores=a=>{const seen=new Set();return(a||[]).filter(x=>{const k=norm(x);if(seen.has(k))return false;seen.add(k);return true}).slice(0,2).join(', ')};
 const strip=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 const curto=s=>{s=strip(s);if(s.length<=700)return s;const cut=s.slice(0,700);return cut.slice(0,Math.max(cut.lastIndexOf('. ')+1,400))+(cut.lastIndexOf('. ')>0?'':'…')};
-async function buscaGoogle(t){
-  const r=await fetch('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:t,langRestrict:'pt',maxResults:'8',printType:'books',key:firebaseConfig.apiKey}));
-  if(!r.ok)throw 0;const j=await r.json();
-  return(j.items||[]).map(it=>{const v=it.volumeInfo||{},img=(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','');
-    return{titulo:v.title+(v.subtitle&&v.title.length<40?'':''),autor:autores(v.authors),ano:(v.publishedDate||'').slice(0,4),capa:img?img.replace('zoom=1','zoom=2'):'',thumb:img,resumo:curto(v.description)}}).filter(x=>x.titulo);
+/* Google Livros: tem as edições brasileiras, com capa e resumo. Tenta sem chave e, se não der, com a chave do app */
+async function gbFetch(q,n=10){
+  const base={q,maxResults:String(n),printType:'books',country:'BR'};
+  for(const extra of[{},{key:firebaseConfig.apiKey}]){
+    try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({...base,...extra}));if(r.ok)return(await r.json()).items||[]}catch{}
+  }
+  return[];
+}
+const gbImg=v=>{const u=(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','');return u?u+'&fife=w400-h600':''};
+const gbMap=it=>{const v=it.volumeInfo||{};const img=gbImg(v);return{titulo:(v.title||'')+(v.subtitle&&(v.title||'').length<30?': '+v.subtitle:''),autor:autores(v.authors),ano:(v.publishedDate||'').slice(0,4),capa:img,thumb:img,resumo:curto(v.description),pt:v.language==='pt'}};
+async function buscaGoogle(t,autor=''){
+  const qs=[autor?`intitle:${t} inauthor:${autor}`:t,(t+' '+autor).trim()];
+  const res=(await Promise.all([...new Set(qs)].map(q=>gbFetch(q))).catch(()=>[])).flat().map(gbMap).filter(x=>x.titulo);
+  return res.sort((a,b)=>(b.pt-a.pt)||(!!b.capa-!!a.capa)||(!!b.resumo-!!a.resumo));
+}
+/* completa capa e resumo de um livro escolhido */
+async function completar(d){
+  if(d.resumo&&d.capa)return d;
+  const g=(await gbFetch(`intitle:${d.titulo}${d.autor?' inauthor:'+d.autor.split(',')[0]:''}`,5)).map(gbMap).filter(x=>norm(x.titulo).includes(norm(d.titulo).slice(0,12)));
+  const best=g.find(x=>x.resumo&&x.capa)||g.find(x=>x.resumo)||g[0];
+  if(best){if(!d.resumo)d.resumo=best.resumo;if(!d.capa)d.capa=best.capa}
+  if(!d.resumo)d.resumo=(await resumoWiki(d.titulo))||(await resumoOL(d.olKey))||'';
+  return d;
 }
 const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 async function olQuery(params){
@@ -757,11 +775,11 @@ $('btnBuscar').addEventListener('click',async()=>{
   const b=$('btnBuscar');b.disabled=true;b.textContent='Buscando…';$('hint').textContent='Procurando o livro…';$('results').innerHTML='';
   try{
     const au=$('fAutor').value.trim();
-    const[wk,ol]=await Promise.all([buscaWiki(t,au),buscaOL(t,au)]);
+    const[gb,wk,ol]=await Promise.all([buscaGoogle(t,au),buscaWiki(t,au),buscaOL(t,au)]);
     const tn=norm(t),seen=new Set();found=[];
     /* primeiro o que bate com o nome; a Wikipédia já traz capa e resumo */
     const bom=x=>tn.includes(norm(x.titulo))||norm(x.titulo).includes(tn.split(' ').slice(0,2).join(' '));
-    for(const x of[...wk.filter(bom),...ol.slice(0,3),...wk.filter(x=>!bom(x)),...ol.slice(3)]){const k=norm(x.titulo);if(seen.has(k))continue;seen.add(k);found.push(x)}
+    for(const x of[...gb.slice(0,4),...wk.filter(bom),...ol.slice(0,3),...gb.slice(4),...wk.filter(x=>!bom(x)),...ol.slice(3)]){const k=norm(x.titulo)+'|'+norm((x.autor||'').split(',')[0]).slice(0,8);if(seen.has(k))continue;seen.add(k);found.push(x)}
     found=found.slice(0,8);
     if(!found.length){$('hint').textContent='Não encontrei esse livro. Tente só o nome do livro, sem acento, ou escreva o nome, o autor e o resumo à mão.';return}
     $('hint').textContent='Toque no livro certo (o resumo aparece embaixo de cada um):';
@@ -777,16 +795,14 @@ $('btnBuscar').addEventListener('click',async()=>{
   finally{b.disabled=false;b.textContent='Buscar'}
 });
 $('results').addEventListener('click',async e=>{
-  const x=e.target.closest('[data-res]');if(!x)return;const d=found[+x.dataset.res];if(!d)return;
+  const x=e.target.closest('[data-res]');if(!x)return;let d=found[+x.dataset.res];if(!d)return;
   $('fTitulo').value=d.titulo;$('fAutor').value=d.autor;
   if(okImg(d.capa)){pendingImg=d.capa;setPick(d.capa)}
   $('results').innerHTML='';
-  if(d.resumo){$('fResumo').value=d.resumo;$('hint').textContent='Pronto! O resumo já veio. Confira e toque no botão lá embaixo.';return}
-  if(d.resumoOk){$('hint').textContent='Não achei o resumo deste livro. Se quiser, escreva umas linhas sobre ele.';return}
-  $('hint').textContent='Buscando o resumo…';
-  const r=(await resumoWiki(d.titulo))||(await resumoOL(d.olKey));
-  if(r){$('fResumo').value=r;$('hint').textContent='Pronto! Confira o resumo e toque no botão lá embaixo.'}
-  else $('hint').textContent='Não achei o resumo deste livro. Se quiser, escreva umas linhas sobre ele.';
+  if(!d.resumo||!d.capa){$('hint').textContent='Buscando a capa e o resumo…';d=await completar(d)}
+  if(okImg(d.capa)&&!okImg(pendingImg)){pendingImg=d.capa;setPick(d.capa)}
+  if(d.resumo)$('fResumo').value=d.resumo;
+  $('hint').innerHTML=(d.resumo?'Pronto! A capa e o resumo já vieram. Confira e toque no botão lá embaixo.':'Não achei o resumo deste livro. Se quiser, escreva umas linhas sobre ele.')+`<br><a class="amz" style="margin-top:8px" href="${esc(amazon(d))}" target="_blank" rel="noopener">Ver preço na Amazon ›</a>`;
 });
 $('pick').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',async e=>{
