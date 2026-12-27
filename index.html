@@ -3,11 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <script>try { var t = localStorage.getItem("financasTemaV1"); if (t) document.documentElement.setAttribute("data-theme", t);
-      // Fundo da paleta escolhida (Cereja ou Doce) no modo claro
-      var p = localStorage.getItem("financasPaletaV1"), escuro = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      var F = { cereja: ["#F3EEEC", "rgba(230,179,184,0.50)", "rgba(216,209,204,0.60)"], doce: ["#F4EFD9", "rgba(222,173,169,0.55)", "rgba(197,186,154,0.40)"] }[p];
-      if (F && !escuro) { var st = document.createElement("style"); st.textContent = "html{background:" + F[0] + "!important}body{background:radial-gradient(420px 300px at 0% 0%," + F[1] + " 0%,transparent 70%),radial-gradient(360px 260px at 100% 30%," + F[2] + " 0%,transparent 70%)," + F[0] + "!important;background-attachment:fixed!important}"; document.head.appendChild(st);
-        document.addEventListener("DOMContentLoaded", function () { var m = document.querySelector('meta[name="theme-color"]:not([media])'); if (m) m.setAttribute("content", F[0]); }); }
     } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>Financeiro</title>
@@ -62,7 +57,7 @@
   <body>
     <noscript>Ative o JavaScript para usar o Financeiro.</noscript>
     <div id="root"></div>
-    <script src="js/app.js?v=1e62423d44" defer></script>
+    <script src="js/app.js?v=36b9c1dba7" defer></script>
     <script>
       // trocou o modo claro/escuro do aparelho: recarrega para aplicar as cores
       try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!localStorage.getItem('financasTemaV1')) location.reload(); }); } catch (e) {}
